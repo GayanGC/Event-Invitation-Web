@@ -21,12 +21,20 @@ import {
   MessageCircle,
   Pin,
   Eye,
+  ExternalLink,
+  Lock,
+  Sparkles,
+  Clock,
 } from "lucide-react";
 import EventAnalyticsCharts from "@/components/dashboard/EventAnalyticsCharts";
+import PackageCheckoutModal from "@/components/PackageCheckoutModal";
+import type { EventPlanTier } from "@/models/WeddingEvent";
 
 interface WeddingEventDetail {
   _id: string;
+  eventType?: "WEDDING" | "PARTY" | "GET_TOGETHER";
   title: string;
+  hostName?: string;
   brideName: string;
   groomName: string;
   eventDate: string;
@@ -48,6 +56,7 @@ interface WeddingEventDetail {
     mocktailsEnabled: boolean;
   };
   wishesWallEnabled: boolean;
+  planTier?: EventPlanTier;
 }
 
 interface GuestItem {
@@ -88,14 +97,18 @@ export default function EventDashboardPage({
   const { eventId } = use(params);
   const searchParams = useSearchParams();
   const checkinTokenParam = searchParams.get("checkin");
+  const unlockParam = searchParams.get("unlock");
 
   const [event, setEvent] = useState<WeddingEventDetail | null>(null);
   const [guests, setGuests] = useState<GuestItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
   const [copiedToken, setCopiedToken] = useState<string | null>(null);
+  const [copiedPublicLink, setCopiedPublicLink] = useState(false);
   const [reminding, setReminding] = useState(false);
   const [notice, setNotice] = useState("");
+  const [checkoutOpen, setCheckoutOpen] = useState(false);
+  const [pendingOrderRef, setPendingOrderRef] = useState<string | null>(null);
 
   // Add guest state
   const [showAddGuest, setShowAddGuest] = useState(false);
@@ -113,16 +126,33 @@ export default function EventDashboardPage({
 
   const loadData = useCallback(async () => {
     try {
-      const res = await fetch(`/api/weddings/${eventId}`);
+      const [res, ordersRes] = await Promise.all([
+        fetch(`/api/weddings/${eventId}`),
+        fetch(`/api/payments/checkout?eventId=${eventId}`),
+      ]);
       const data = await res.json();
       if (res.ok) {
         setEvent(data.event);
         setGuests(data.guests ?? []);
+        if (
+          unlockParam === "1" &&
+          (data.event?.planTier ?? "FREE_PREVIEW") === "FREE_PREVIEW"
+        ) {
+          setCheckoutOpen(true);
+        }
+      }
+      if (ordersRes.ok) {
+        const ordersJson = await ordersRes.json();
+        const pending = (ordersJson.orders ?? []).find(
+          (o: { status: string; slipReference?: string }) =>
+            o.status === "PENDING"
+        );
+        setPendingOrderRef(pending ? pending.slipReference || "Submitted" : null);
       }
     } finally {
       setLoading(false);
     }
-  }, [eventId]);
+  }, [eventId, unlockParam]);
 
   useEffect(() => {
     loadData();
@@ -213,6 +243,14 @@ export default function EventDashboardPage({
     }
   }
 
+  function copyPublicInviteLink() {
+    const url = `${getBaseAppUrl()}/invite/event/${eventId}`;
+    navigator.clipboard.writeText(url);
+    setCopiedPublicLink(true);
+    setNotice("Public group invite link copied to clipboard!");
+    setTimeout(() => setCopiedPublicLink(false), 2500);
+  }
+
   function copyInviteLink(token: string) {
     const url = `${getBaseAppUrl()}/invite/${token}`;
     navigator.clipboard.writeText(url);
@@ -280,6 +318,7 @@ export default function EventDashboardPage({
 
     const confirmedAdults = accepted.reduce((s, g) => s + g.adultsCount, 0);
     const confirmedKids = accepted.reduce((s, g) => s + g.kidsCount, 0);
+    const totalAllocatedSeats = guests.reduce((s, g) => s + (g.maxGuests ?? 2), 0);
     const checkedInCount = guests.filter((g) => g.checkedIn).length;
 
     const adultPrice = event?.pricing?.adultPlatePrice ?? 8500;
@@ -289,27 +328,23 @@ export default function EventDashboardPage({
     const totalCateringCost =
       confirmedAdults * adultPrice + confirmedKids * kidsPlatePrice;
 
-    const whiskey = accepted.reduce(
-      (s, g) => s + (g.barPreferences?.whiskey ?? 0),
+    const alcoholDrinkers = accepted.reduce(
+      (s, g) =>
+        s +
+        (g.barPreferences?.whiskey ?? 0) +
+        (g.barPreferences?.wine ?? 0) +
+        (g.barPreferences?.beer ?? 0),
       0
     );
-    const wine = accepted.reduce(
-      (s, g) => s + (g.barPreferences?.wine ?? 0),
-      0
-    );
-    const beer = accepted.reduce(
-      (s, g) => s + (g.barPreferences?.beer ?? 0),
-      0
-    );
-    const mocktails = accepted.reduce(
-      (s, g) => s + (g.barPreferences?.mocktails ?? 0),
-      0
+    const nonAlcoholicGuests = Math.max(
+      0,
+      confirmedAdults + confirmedKids - alcoholDrinkers
     );
 
     const openBarHours = event?.barPlanner?.openBarHours ?? 4;
     const drinksPerHour = event?.barPlanner?.drinksPerGuestPerHour ?? 1.5;
     const projectedTotalDrinks = Math.round(
-      confirmedAdults * openBarHours * drinksPerHour
+      alcoholDrinkers * openBarHours * drinksPerHour
     );
 
     const wishes = guests.filter(
@@ -322,14 +357,13 @@ export default function EventDashboardPage({
       declinedCount: declined.length,
       confirmedAdults,
       confirmedKids,
+      totalAllocatedSeats,
       checkedInCount,
       kidsPlatePrice,
       kidsSavings,
       totalCateringCost,
-      whiskey,
-      wine,
-      beer,
-      mocktails,
+      alcoholDrinkers,
+      nonAlcoholicGuests,
       projectedTotalDrinks,
       wishes,
     };
@@ -378,16 +412,68 @@ export default function EventDashboardPage({
           >
             <ArrowLeft className="w-3.5 h-3.5" /> Back to My Events
           </Link>
-          <h1 className="text-2xl sm:text-3xl font-extrabold text-white">
-            {event.title}
-          </h1>
+          <div className="flex flex-wrap items-center gap-2.5">
+            <h1 className="text-2xl sm:text-3xl font-extrabold text-white">
+              {event.title}
+            </h1>
+            <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-violet-500/20 text-violet-200 border border-violet-500/30">
+              {(event.eventType ?? "WEDDING") === "WEDDING"
+                ? "Wedding"
+                : event.eventType === "PARTY"
+                ? "Party"
+                : "Get-Together"}
+            </span>
+          </div>
           <p className="text-sm text-slate-400 mt-1">
-            {event.brideName} &amp; {event.groomName} •{" "}
-            {new Date(event.eventDate).toLocaleDateString()} • {event.venueName}
+            {(event.eventType ?? "WEDDING") === "WEDDING"
+              ? `${event.brideName} & ${event.groomName}`
+              : event.hostName
+              ? `Hosted by ${event.hostName}`
+              : "Event Host"}{" "}
+            • {new Date(event.eventDate).toLocaleDateString()} •{" "}
+            {event.venueName}
           </p>
         </div>
 
         <div className="flex flex-wrap gap-2.5">
+          {(event.planTier ?? "FREE_PREVIEW") === "FREE_PREVIEW" ? (
+            <button
+              type="button"
+              onClick={() => setCheckoutOpen(true)}
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-slate-950 text-sm font-bold cursor-pointer shadow-lg shadow-amber-500/20"
+            >
+              <Lock className="w-4 h-4" />
+              Unlock Package to Print &amp; Share
+            </button>
+          ) : (
+            <>
+              <Link
+                href={`/invite/event/${eventId}`}
+                target="_blank"
+                className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-emerald-600/20 hover:bg-emerald-600/30 border border-emerald-500/30 text-sm font-medium text-emerald-200"
+              >
+                <ExternalLink className="w-4 h-4" />
+                Open Clean Invite
+              </Link>
+              <button
+                type="button"
+                onClick={copyPublicInviteLink}
+                className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-sm font-medium text-white cursor-pointer"
+              >
+                {copiedPublicLink ? (
+                  <>
+                    <Check className="w-4 h-4 text-emerald-400" />
+                    Copied Public Link
+                  </>
+                ) : (
+                  <>
+                    <Copy className="w-4 h-4" />
+                    Copy Public Link
+                  </>
+                )}
+              </button>
+            </>
+          )}
           <Link
             href={`/customize/${eventId}`}
             className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-sm font-medium text-white"
@@ -395,25 +481,84 @@ export default function EventDashboardPage({
             <Sliders className="w-4 h-4" />
             Customize Invite
           </Link>
-          <button
-            type="button"
-            onClick={handleSendReminders}
-            disabled={reminding}
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-sm font-medium text-white cursor-pointer disabled:opacity-60"
-          >
-            <Mail className="w-4 h-4" />
-            {reminding ? "Sending..." : "Send Reminders"}
-          </button>
-          <button
-            type="button"
-            onClick={() => setShowAddGuest(true)}
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-violet-600 hover:bg-violet-500 text-sm font-semibold text-white cursor-pointer"
-          >
-            <UserPlus className="w-4 h-4" />
-            Add Guest
-          </button>
+          {(event.planTier ?? "FREE_PREVIEW") === "CARD_AND_DASHBOARD" && (
+            <>
+              <button
+                type="button"
+                onClick={handleSendReminders}
+                disabled={reminding}
+                className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-sm font-medium text-white cursor-pointer disabled:opacity-60"
+              >
+                <Mail className="w-4 h-4" />
+                {reminding ? "Sending..." : "Send Reminders"}
+              </button>
+              <button
+                type="button"
+                onClick={() => setShowAddGuest(true)}
+                className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-violet-600 hover:bg-violet-500 text-sm font-semibold text-white cursor-pointer"
+              >
+                <UserPlus className="w-4 h-4" />
+                Add Guest
+              </button>
+            </>
+          )}
         </div>
       </div>
+
+      {/* Package Tier Status / Upsell Banners */}
+      {(event.planTier ?? "FREE_PREVIEW") === "FREE_PREVIEW" && (
+        <div className="rounded-2xl bg-gradient-to-r from-amber-500/15 via-violet-500/10 to-indigo-500/15 border border-amber-500/30 p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="space-y-1">
+            <div className="flex items-center gap-2 text-amber-300 text-xs font-bold uppercase tracking-wider">
+              <Lock className="w-3.5 h-3.5" />
+              Free Preview Mode — Watermarked
+            </div>
+            <p className="text-sm text-white font-semibold">
+              Unlock Card Only (LKR 1,500) or Card + Smart RSVP Dashboard (LKR 2,500) to remove the watermark and share with guests.
+            </p>
+            {pendingOrderRef && (
+              <p className="text-xs text-amber-200 flex items-center gap-1.5 pt-1">
+                <Clock className="w-3.5 h-3.5" />
+                Bank transfer slip ({pendingOrderRef}) is pending admin approval.
+              </p>
+            )}
+          </div>
+          <button
+            type="button"
+            onClick={() => setCheckoutOpen(true)}
+            className="shrink-0 px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-sm cursor-pointer"
+          >
+            Unlock Package
+          </button>
+        </div>
+      )}
+
+      {(event.planTier ?? "FREE_PREVIEW") === "CARD_ONLY" && (
+        <div className="rounded-2xl bg-gradient-to-r from-violet-600/20 via-indigo-600/15 to-pink-600/15 border border-violet-500/35 p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="space-y-1">
+            <div className="flex items-center gap-2 text-violet-300 text-xs font-bold uppercase tracking-wider">
+              <Sparkles className="w-3.5 h-3.5" />
+              Card Only Plan Active — Watermark Removed
+            </div>
+            <p className="text-sm text-white font-semibold">
+              Upgrade to Smart RSVP Dashboard (LKR 1,000) to enable the RSVP form on your card, QR entry passes, and catering/bar analytics.
+            </p>
+            {pendingOrderRef && (
+              <p className="text-xs text-amber-200 flex items-center gap-1.5 pt-1">
+                <Clock className="w-3.5 h-3.5" />
+                Upgrade slip ({pendingOrderRef}) is pending admin approval.
+              </p>
+            )}
+          </div>
+          <button
+            type="button"
+            onClick={() => setCheckoutOpen(true)}
+            className="shrink-0 px-5 py-2.5 rounded-xl bg-violet-600 hover:bg-violet-500 text-white font-bold text-sm cursor-pointer shadow-lg shadow-violet-600/25"
+          >
+            Upgrade for LKR 1,000
+          </button>
+        </div>
+      )}
 
       {notice && (
         <div className="rounded-xl bg-emerald-500/10 border border-emerald-500/30 px-4 py-3 text-sm text-emerald-300 flex items-center justify-between">
@@ -436,7 +581,10 @@ export default function EventDashboardPage({
             <QrCode className="w-4 h-4 text-violet-400" />
           </div>
           <p className="text-2xl font-bold text-white mt-2">
-            {metrics.confirmedAdults + metrics.confirmedKids}
+            {metrics.confirmedAdults + metrics.confirmedKids} /{" "}
+            <span className="text-base text-slate-400">
+              {metrics.totalAllocatedSeats}
+            </span>
           </p>
           <p className="text-xs text-slate-400 mt-1">
             {metrics.checkedInCount} checked in via QR
@@ -472,15 +620,15 @@ export default function EventDashboardPage({
 
         <div className="rounded-2xl bg-white/[0.03] border border-white/10 p-5">
           <div className="flex items-center justify-between text-slate-400 text-xs uppercase font-medium">
-            <span>Bar Planner Forecast</span>
+            <span>Bar Planner Headcount</span>
             <Wine className="w-4 h-4 text-amber-400" />
           </div>
           <p className="text-2xl font-bold text-amber-300 mt-2">
-            {metrics.projectedTotalDrinks} drinks
+            {metrics.alcoholDrinkers} Drinkers
           </p>
           <p className="text-xs text-slate-400 mt-1">
-            {event.barPlanner.openBarHours}h open bar •{" "}
-            {event.barPlanner.drinksPerGuestPerHour}/hr
+            {metrics.nonAlcoholicGuests} Non-Alcoholic / Soft • ~
+            {metrics.projectedTotalDrinks} drinks ({event.barPlanner.openBarHours}h)
           </p>
         </div>
       </div>
@@ -497,10 +645,8 @@ export default function EventDashboardPage({
           { category: "Kids", count: metrics.confirmedKids },
         ]}
         barData={[
-          { drink: "Whiskey", servings: metrics.whiskey },
-          { drink: "Wine", servings: metrics.wine },
-          { drink: "Beer", servings: metrics.beer },
-          { drink: "Mocktails", servings: metrics.mocktails },
+          { drink: "Alcoholic (Drinkers)", servings: metrics.alcoholDrinkers },
+          { drink: "Non-Alcoholic / Soft", servings: metrics.nonAlcoholicGuests },
         ]}
       />
 
@@ -591,7 +737,29 @@ export default function EventDashboardPage({
                       </span>
                     </td>
                     <td className="py-3 pr-4 text-slate-300">
-                      {g.adultsCount}A / {g.kidsCount}K
+                      {(() => {
+                        const confirmedTotal = g.adultsCount + g.kidsCount;
+                        const maxG = g.maxGuests ?? 2;
+                        const diff = maxG - confirmedTotal;
+                        return (
+                          <div className="space-y-0.5">
+                            <div>
+                              <span className="font-semibold text-white">
+                                {g.rsvpStatus === "pending" ? "—" : confirmedTotal}
+                              </span>{" "}
+                              / {maxG}{" "}
+                              <span className="text-xs text-slate-400">
+                                ({g.adultsCount}A / {g.kidsCount}K)
+                              </span>
+                            </div>
+                            {g.rsvpStatus === "accepted" && diff > 0 && (
+                              <span className="inline-block px-2 py-0.5 rounded-full text-[10px] font-semibold bg-amber-500/15 text-amber-300 border border-amber-500/30">
+                                -{diff} reduced
+                              </span>
+                            )}
+                          </div>
+                        );
+                      })()}
                     </td>
                     <td className="py-3 pr-4">
                       <button
@@ -879,6 +1047,17 @@ export default function EventDashboardPage({
           </div>
         </div>
       )}
+
+      <PackageCheckoutModal
+        isOpen={checkoutOpen}
+        onClose={() => setCheckoutOpen(false)}
+        eventId={eventId}
+        currentPlanTier={event.planTier ?? "FREE_PREVIEW"}
+        onSuccess={({ message }) => {
+          setNotice(message);
+          loadData();
+        }}
+      />
     </div>
   );
 }

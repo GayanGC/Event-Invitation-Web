@@ -12,11 +12,13 @@ import {
   Printer,
   Pin,
   Utensils,
+  Minus,
+  Plus,
 } from "lucide-react";
 import DesignerInvitationCard, {
   type DesignerCardEvent,
 } from "@/components/DesignerInvitationCard";
-import { TRANSLATIONS } from "@/lib/i18n";
+import { TRANSLATIONS, getCategoryWishLabels } from "@/lib/i18n";
 import type { SupportedLanguage } from "@/models/WeddingEvent";
 
 interface InviteData {
@@ -25,6 +27,7 @@ interface InviteData {
     token: string;
     guestName: string;
     preferredLanguage: SupportedLanguage;
+    inviteTier?: "SINGLE" | "COUPLE" | "FULL_FAMILY";
     maxGuests: number;
     rsvpStatus: "pending" | "accepted" | "declined";
     adultsCount: number;
@@ -89,15 +92,9 @@ export default function GuestInvitePage({
   );
   const [adultsCount, setAdultsCount] = useState(1);
   const [kidsCount, setKidsCount] = useState(0);
-  const [vegCount, setVegCount] = useState(0);
-  const [nonVegCount, setNonVegCount] = useState(1);
+  const [isVegetarian, setIsVegetarian] = useState(false);
   const [dietaryNotes, setDietaryNotes] = useState("");
-  const [barPreferences, setBarPreferences] = useState({
-    whiskey: 0,
-    wine: 0,
-    beer: 0,
-    mocktails: 0,
-  });
+  const [consumesAlcohol, setConsumesAlcohol] = useState(false);
   const [wishMessage, setWishMessage] = useState("");
 
   useEffect(() => {
@@ -117,19 +114,32 @@ export default function GuestInvitePage({
         setRsvpStatus(
           json.invite.rsvpStatus === "declined" ? "declined" : "accepted"
         );
-        setAdultsCount(json.invite.adultsCount ?? 1);
-        setKidsCount(json.invite.kidsCount ?? 0);
-        setVegCount(json.invite.vegCount ?? 0);
-        setNonVegCount(json.invite.nonVegCount ?? 1);
+        const maxG = Math.max(1, json.invite.maxGuests ?? 2);
+        const isPending = json.invite.rsvpStatus === "pending";
+        const prefillAdults = isPending
+          ? maxG === 1
+            ? 1
+            : 2
+          : json.invite.adultsCount ?? 1;
+        const prefillKids = isPending
+          ? maxG >= 3
+            ? maxG - 2
+            : 0
+          : json.invite.kidsCount ?? 0;
+
+        setAdultsCount(prefillAdults);
+        setKidsCount(prefillKids);
+        const loadedVeg = json.invite.vegCount ?? 0;
+        setIsVegetarian(loadedVeg > 0);
         setDietaryNotes(json.invite.dietaryNotes ?? "");
-        setBarPreferences(
-          json.invite.barPreferences ?? {
-            whiskey: 0,
-            wine: 0,
-            beer: 0,
-            mocktails: 0,
-          }
-        );
+        const bp = json.invite.barPreferences ?? {
+          whiskey: 0,
+          wine: 0,
+          beer: 0,
+          mocktails: 0,
+        };
+        const totalDrinkers = (bp.whiskey ?? 0) + (bp.wine ?? 0) + (bp.beer ?? 0);
+        setConsumesAlcohol(totalDrinkers > 0);
         setWishMessage(json.invite.wishMessage ?? "");
       } catch {
         setError("Failed to load invitation.");
@@ -147,6 +157,11 @@ export default function GuestInvitePage({
     setSubmitting(true);
 
     try {
+      const totalParty = adultsCount + kidsCount;
+      const computedVeg = isVegetarian ? totalParty : 0;
+      const computedNonVeg = isVegetarian ? 0 : totalParty;
+      const computedDrinkers = consumesAlcohol ? adultsCount : 0;
+
       const res = await fetch(`/api/invites/${token}`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -154,11 +169,16 @@ export default function GuestInvitePage({
           rsvpStatus,
           adultsCount: rsvpStatus === "accepted" ? adultsCount : 0,
           kidsCount: rsvpStatus === "accepted" ? kidsCount : 0,
-          vegCount: rsvpStatus === "accepted" ? vegCount : 0,
-          nonVegCount: rsvpStatus === "accepted" ? nonVegCount : 0,
+          vegCount: rsvpStatus === "accepted" ? computedVeg : 0,
+          nonVegCount: rsvpStatus === "accepted" ? computedNonVeg : 0,
           dietaryNotes,
           preferredLanguage: lang,
-          barPreferences,
+          barPreferences: {
+            whiskey: rsvpStatus === "accepted" ? computedDrinkers : 0,
+            wine: 0,
+            beer: 0,
+            mocktails: 0,
+          },
           wishMessage,
         }),
       });
@@ -214,6 +234,8 @@ export default function GuestInvitePage({
 
   const t = TRANSLATIONS[lang];
   const { event, invite, qrDataUrl, wishes } = data;
+  const planTier = event.planTier ?? "FREE_PREVIEW";
+  const wishText = getCategoryWishLabels(event.eventType, lang);
 
   return (
     <div className="min-h-screen bg-slate-950 text-white pb-20">
@@ -251,9 +273,21 @@ export default function GuestInvitePage({
           lang={lang}
           isOpened={envelopeOpened}
           onOpen={() => setEnvelopeOpened(true)}
+          watermarked={planTier === "FREE_PREVIEW"}
         />
 
-        {envelopeOpened && (
+        {planTier === "FREE_PREVIEW" && (
+          <div className="rounded-2xl bg-amber-500/10 border border-amber-500/30 px-5 py-4 text-center space-y-1">
+            <p className="text-sm font-semibold text-amber-200">
+              Preview Mode — Sharing Not Activated Yet
+            </p>
+            <p className="text-xs text-amber-300/80">
+              The host has not activated sharing for this invitation yet. Once unlocked, the watermark will be removed.
+            </p>
+          </div>
+        )}
+
+        {envelopeOpened && planTier === "CARD_AND_DASHBOARD" && (
           <>
 
         {/* Personal QR Pass (shown when accepted) */}
@@ -294,37 +328,40 @@ export default function GuestInvitePage({
           </div>
         )}
 
-        {/* RSVP Form */}
+        {/* Ultra-Compact RSVP Form */}
         <form
           onSubmit={handleSubmit}
-          className="rounded-3xl bg-white/[0.03] border border-white/10 p-6 sm:p-8 space-y-6 print:hidden"
+          className="rounded-3xl bg-white/[0.03] border border-white/10 p-5 sm:p-6 space-y-4 print:hidden"
         >
-          <div>
-            <h2 className="text-xl font-bold text-white">{t.rsvpTitle}</h2>
-            <p className="text-sm text-slate-400 mt-1">
-              {t.rsvpSubtitle} ({t.maxPartyNotice} {invite.maxGuests})
-            </p>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 className="text-lg font-bold text-white">{t.rsvpTitle}</h2>
+              <p className="text-xs text-slate-400">{t.rsvpSubtitle}</p>
+            </div>
+            <span className="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-violet-500/15 border border-violet-500/30 text-violet-200">
+              {t.allocatedSeats}: {invite.maxGuests} ({t.reduceHint})
+            </span>
           </div>
 
           {error && (
-            <div className="rounded-xl bg-red-500/10 border border-red-500/30 px-4 py-3 text-sm text-red-300">
+            <div className="rounded-xl bg-red-500/10 border border-red-500/30 px-4 py-2.5 text-xs text-red-300">
               {error}
             </div>
           )}
 
           {successMsg && (
-            <div className="rounded-xl bg-emerald-500/10 border border-emerald-500/30 px-4 py-3 text-sm text-emerald-300 flex items-center gap-2">
+            <div className="rounded-xl bg-emerald-500/10 border border-emerald-500/30 px-4 py-2.5 text-xs text-emerald-300 flex items-center gap-2">
               <CheckCircle2 className="w-4 h-4 shrink-0" />
               <span>{successMsg}</span>
             </div>
           )}
 
-          {/* Accept / Decline */}
-          <div className="grid grid-cols-2 gap-3">
+          {/* Accept / Decline Pill Toggle */}
+          <div className="grid grid-cols-2 gap-2.5">
             <button
               type="button"
               onClick={() => setRsvpStatus("accepted")}
-              className={`py-3 px-4 rounded-xl text-sm font-semibold border transition-all cursor-pointer ${
+              className={`py-2.5 px-3 rounded-xl text-xs sm:text-sm font-semibold border transition-all cursor-pointer ${
                 rsvpStatus === "accepted"
                   ? "bg-emerald-600/25 border-emerald-500 text-emerald-200"
                   : "bg-white/5 border-white/10 text-slate-300"
@@ -335,7 +372,7 @@ export default function GuestInvitePage({
             <button
               type="button"
               onClick={() => setRsvpStatus("declined")}
-              className={`py-3 px-4 rounded-xl text-sm font-semibold border transition-all cursor-pointer ${
+              className={`py-2.5 px-3 rounded-xl text-xs sm:text-sm font-semibold border transition-all cursor-pointer ${
                 rsvpStatus === "declined"
                   ? "bg-red-600/25 border-red-500 text-red-200"
                   : "bg-white/5 border-white/10 text-slate-300"
@@ -347,210 +384,188 @@ export default function GuestInvitePage({
 
           {rsvpStatus === "accepted" && (
             <>
-              {/* Adults & Kids Plate Counters */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div>
-                  <label className="block text-xs font-medium text-slate-300 mb-1.5">
+              {/* Row 1: Inline Headcount Steppers with Strict Max Cap */}
+              <div className="grid grid-cols-2 gap-3">
+                <div className="flex items-center justify-between rounded-xl bg-white/[0.03] border border-white/10 px-3 py-2">
+                  <span className="text-xs font-medium text-slate-200">
                     {t.adultsLabel}
-                  </label>
-                  <input
-                    type="number"
-                    min={1}
-                    max={invite.maxGuests}
-                    value={adultsCount}
-                    onChange={(e) => setAdultsCount(Number(e.target.value))}
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-white/5 border border-white/10 text-white text-sm"
-                  />
+                  </span>
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      aria-label="Decrease adults"
+                      disabled={adultsCount <= 1}
+                      onClick={() =>
+                        setAdultsCount((c) => Math.max(1, c - 1))
+                      }
+                      className="w-7 h-7 rounded-lg bg-white/10 hover:bg-white/15 disabled:opacity-30 flex items-center justify-center cursor-pointer disabled:cursor-not-allowed"
+                    >
+                      <Minus className="w-3.5 h-3.5" />
+                    </button>
+                    <span className="w-5 text-center text-sm font-bold">
+                      {adultsCount}
+                    </span>
+                    <button
+                      type="button"
+                      aria-label="Increase adults"
+                      disabled={adultsCount + kidsCount >= invite.maxGuests}
+                      onClick={() =>
+                        setAdultsCount((c) =>
+                          adultsCount + kidsCount < invite.maxGuests ? c + 1 : c
+                        )
+                      }
+                      className="w-7 h-7 rounded-lg bg-white/10 hover:bg-white/15 disabled:opacity-30 flex items-center justify-center cursor-pointer disabled:cursor-not-allowed"
+                    >
+                      <Plus className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
                 </div>
-                <div>
-                  <label className="flex items-center justify-between text-xs font-medium text-slate-300 mb-1.5">
-                    <span>{t.kidsLabel}</span>
-                    <span className="inline-flex items-center gap-1 text-pink-300">
-                      <Baby className="w-3.5 h-3.5" />
+
+                <div className="flex items-center justify-between rounded-xl bg-white/[0.03] border border-white/10 px-3 py-2">
+                  <div className="min-w-0">
+                    <span className="text-xs font-medium text-slate-200 block truncate">
+                      {t.kidsLabel}
+                    </span>
+                    <span className="inline-flex items-center gap-1 text-[10px] text-pink-300">
+                      <Baby className="w-3 h-3" />
                       {event.pricing.kidsPlateDiscountPercent}% off
                     </span>
-                  </label>
-                  <input
-                    type="number"
-                    min={0}
-                    max={invite.maxGuests}
-                    value={kidsCount}
-                    onChange={(e) => setKidsCount(Number(e.target.value))}
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-white/5 border border-white/10 text-white text-sm"
-                  />
-                </div>
-              </div>
-
-              {/* Meal Preferences (Veg / Non-Veg) */}
-              <div className="rounded-2xl bg-white/[0.02] border border-white/10 p-4 space-y-3">
-                <div className="flex items-center gap-2">
-                  <Utensils className="w-4 h-4 text-emerald-400" />
-                  <h3 className="text-sm font-semibold text-white">
-                    {t.mealSectionTitle}
-                  </h3>
-                </div>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <div>
-                    <label className="block text-xs font-medium text-slate-300 mb-1.5">
-                      {t.vegLabel}
-                    </label>
-                    <input
-                      type="number"
-                      min={0}
-                      max={invite.maxGuests}
-                      value={vegCount}
-                      onChange={(e) => setVegCount(Number(e.target.value))}
-                      className="w-full px-3.5 py-2 rounded-xl bg-white/5 border border-white/10 text-white text-sm"
-                    />
                   </div>
-                  <div>
-                    <label className="block text-xs font-medium text-slate-300 mb-1.5">
-                      {t.nonVegLabel}
-                    </label>
-                    <input
-                      type="number"
-                      min={0}
-                      max={invite.maxGuests}
-                      value={nonVegCount}
-                      onChange={(e) => setNonVegCount(Number(e.target.value))}
-                      className="w-full px-3.5 py-2 rounded-xl bg-white/5 border border-white/10 text-white text-sm"
-                    />
+                  <div className="flex items-center gap-2 shrink-0">
+                    <button
+                      type="button"
+                      aria-label="Decrease kids"
+                      disabled={kidsCount <= 0}
+                      onClick={() => setKidsCount((c) => Math.max(0, c - 1))}
+                      className="w-7 h-7 rounded-lg bg-white/10 hover:bg-white/15 disabled:opacity-30 flex items-center justify-center cursor-pointer disabled:cursor-not-allowed"
+                    >
+                      <Minus className="w-3.5 h-3.5" />
+                    </button>
+                    <span className="w-5 text-center text-sm font-bold">
+                      {kidsCount}
+                    </span>
+                    <button
+                      type="button"
+                      aria-label="Increase kids"
+                      disabled={adultsCount + kidsCount >= invite.maxGuests}
+                      onClick={() =>
+                        setKidsCount((c) =>
+                          adultsCount + kidsCount < invite.maxGuests ? c + 1 : c
+                        )
+                      }
+                      className="w-7 h-7 rounded-lg bg-white/10 hover:bg-white/15 disabled:opacity-30 flex items-center justify-center cursor-pointer disabled:cursor-not-allowed"
+                    >
+                      <Plus className="w-3.5 h-3.5" />
+                    </button>
                   </div>
                 </div>
               </div>
 
-              {/* Dietary Notes */}
-              <div>
-                <label className="block text-xs font-medium text-slate-300 mb-1.5">
-                  {t.dietaryLabel}
-                </label>
-                <input
-                  value={dietaryNotes}
-                  onChange={(e) => setDietaryNotes(e.target.value)}
-                  placeholder={t.dietaryPlaceholder}
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-white/5 border border-white/10 text-white text-sm"
-                />
-              </div>
-
-              {/* Bar Planner Preferences */}
-              {event.barPlanner.enabled && (
-                <div className="rounded-2xl bg-white/[0.02] border border-white/10 p-4 space-y-3">
-                  <div className="flex items-center gap-2">
-                    <Wine className="w-4 h-4 text-amber-400" />
-                    <h3 className="text-sm font-semibold text-white">
-                      {t.barSectionTitle}
-                    </h3>
-                  </div>
-                  <p className="text-xs text-slate-400">
-                    {t.barSectionSubtitle}
-                  </p>
-                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-                    {event.barPlanner.whiskeyEnabled && (
-                      <div>
-                        <label className="block text-xs text-slate-300 mb-1">
-                          {t.whiskeyLabel}
-                        </label>
-                        <input
-                          type="number"
-                          min={0}
-                          max={20}
-                          value={barPreferences.whiskey}
-                          onChange={(e) =>
-                            setBarPreferences({
-                              ...barPreferences,
-                              whiskey: Number(e.target.value),
-                            })
-                          }
-                          className="w-full px-3 py-2 rounded-lg bg-white/5 border border-white/10 text-sm"
-                        />
-                      </div>
-                    )}
-                    {event.barPlanner.wineEnabled && (
-                      <div>
-                        <label className="block text-xs text-slate-300 mb-1">
-                          {t.wineLabel}
-                        </label>
-                        <input
-                          type="number"
-                          min={0}
-                          max={20}
-                          value={barPreferences.wine}
-                          onChange={(e) =>
-                            setBarPreferences({
-                              ...barPreferences,
-                              wine: Number(e.target.value),
-                            })
-                          }
-                          className="w-full px-3 py-2 rounded-lg bg-white/5 border border-white/10 text-sm"
-                        />
-                      </div>
-                    )}
-                    {event.barPlanner.beerEnabled && (
-                      <div>
-                        <label className="block text-xs text-slate-300 mb-1">
-                          {t.beerLabel}
-                        </label>
-                        <input
-                          type="number"
-                          min={0}
-                          max={20}
-                          value={barPreferences.beer}
-                          onChange={(e) =>
-                            setBarPreferences({
-                              ...barPreferences,
-                              beer: Number(e.target.value),
-                            })
-                          }
-                          className="w-full px-3 py-2 rounded-lg bg-white/5 border border-white/10 text-sm"
-                        />
-                      </div>
-                    )}
-                    {event.barPlanner.mocktailsEnabled && (
-                      <div>
-                        <label className="block text-xs text-slate-300 mb-1">
-                          {t.mocktailsLabel}
-                        </label>
-                        <input
-                          type="number"
-                          min={0}
-                          max={20}
-                          value={barPreferences.mocktails}
-                          onChange={(e) =>
-                            setBarPreferences({
-                              ...barPreferences,
-                              mocktails: Number(e.target.value),
-                            })
-                          }
-                          className="w-full px-3 py-2 rounded-lg bg-white/5 border border-white/10 text-sm"
-                        />
-                      </div>
-                    )}
+              {/* Row 2: Inline Vegetarian & Alcoholic Drinks Yes/No Toggles */}
+              <div
+                className={`grid grid-cols-1 ${
+                  event.barPlanner.enabled ? "sm:grid-cols-2" : ""
+                } gap-3`}
+              >
+                <div className="flex items-center justify-between rounded-xl bg-white/[0.03] border border-white/10 px-3 py-2 gap-2">
+                  <span className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-200">
+                    <Utensils className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
+                    {t.vegShort}
+                  </span>
+                  <div className="flex items-center gap-1.5 shrink-0">
+                    <button
+                      type="button"
+                      onClick={() => setIsVegetarian(true)}
+                      className={`px-3 py-1 rounded-lg text-xs font-semibold border cursor-pointer ${
+                        isVegetarian
+                          ? "bg-emerald-600/30 border-emerald-500 text-emerald-200"
+                          : "bg-white/5 border-white/10 text-slate-400"
+                      }`}
+                    >
+                      {t.yesLabel}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setIsVegetarian(false)}
+                      className={`px-3 py-1 rounded-lg text-xs font-semibold border cursor-pointer ${
+                        !isVegetarian
+                          ? "bg-violet-600/30 border-violet-500 text-violet-200"
+                          : "bg-white/5 border-white/10 text-slate-400"
+                      }`}
+                    >
+                      {t.noLabel}
+                    </button>
                   </div>
                 </div>
-              )}
+
+                {event.barPlanner.enabled && (
+                  <div className="flex items-center justify-between rounded-xl bg-white/[0.03] border border-white/10 px-3 py-2 gap-2">
+                    <span className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-200">
+                      <Wine className="w-3.5 h-3.5 text-amber-400 shrink-0" />
+                      {t.alcoholShort}
+                    </span>
+                    <div className="flex items-center gap-1.5 shrink-0">
+                      <button
+                        type="button"
+                        onClick={() => setConsumesAlcohol(true)}
+                        className={`px-3 py-1 rounded-lg text-xs font-semibold border cursor-pointer ${
+                          consumesAlcohol
+                            ? "bg-amber-600/30 border-amber-500 text-amber-200"
+                            : "bg-white/5 border-white/10 text-slate-400"
+                        }`}
+                      >
+                        {t.yesLabel}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setConsumesAlcohol(false)}
+                        className={`px-3 py-1 rounded-lg text-xs font-semibold border cursor-pointer ${
+                          !consumesAlcohol
+                            ? "bg-slate-700/70 border-slate-500 text-white"
+                            : "bg-white/5 border-white/10 text-slate-400"
+                        }`}
+                      >
+                        {t.noLabel}
+                      </button>
+                    </div>
+                  </div>
+                )}
+              </div>
             </>
           )}
 
-          {/* Wishes Wall Input */}
-          {event.wishesWallEnabled && (
-            <div>
-              <label className="block text-xs font-medium text-slate-300 mb-1.5">
-                {t.wishLabel}
-              </label>
-              <textarea
-                rows={3}
+          {/* Row 3: Compact Single-Line Wish + Dietary Note */}
+          <div
+            className={`grid grid-cols-1 ${
+              rsvpStatus === "accepted" && event.wishesWallEnabled
+                ? "sm:grid-cols-2"
+                : ""
+            } gap-3`}
+          >
+            {rsvpStatus === "accepted" && (
+              <input
+                value={dietaryNotes}
+                onChange={(e) => setDietaryNotes(e.target.value)}
+                placeholder={t.dietaryPlaceholder}
+                aria-label={t.dietaryLabel}
+                className="w-full px-3.5 py-2.5 rounded-xl bg-white/5 border border-white/10 text-white text-xs sm:text-sm"
+              />
+            )}
+            {event.wishesWallEnabled && (
+              <input
                 value={wishMessage}
                 onChange={(e) => setWishMessage(e.target.value)}
-                placeholder={t.wishPlaceholder}
-                className="w-full px-3.5 py-2.5 rounded-xl bg-white/5 border border-white/10 text-white text-sm"
+                placeholder={wishText.wishPlaceholder}
+                aria-label={wishText.wishLabel}
+                className="w-full px-3.5 py-2.5 rounded-xl bg-white/5 border border-white/10 text-white text-xs sm:text-sm"
               />
-            </div>
-          )}
+            )}
+          </div>
 
           <button
             type="submit"
             disabled={submitting}
-            className="w-full py-3.5 rounded-xl bg-gradient-to-r from-violet-600 to-pink-600 hover:from-violet-500 hover:to-pink-500 text-white font-semibold text-sm shadow-lg shadow-violet-500/25 cursor-pointer disabled:opacity-60 flex items-center justify-center gap-2"
+            className="w-full py-3 rounded-xl bg-gradient-to-r from-violet-600 to-pink-600 hover:from-violet-500 hover:to-pink-500 text-white font-semibold text-sm shadow-lg shadow-violet-500/25 cursor-pointer disabled:opacity-60 flex items-center justify-center gap-2"
           >
             {submitting && <Loader2 className="w-4 h-4 animate-spin" />}
             {submitting ? t.updatingRsvp : t.submitRsvp}
@@ -565,7 +580,7 @@ export default function GuestInvitePage({
               <h2 className="text-xl font-bold">{t.wishesWallTitle}</h2>
             </div>
             {wishes.length === 0 ? (
-              <p className="text-sm text-slate-400">{t.wishesWallEmpty}</p>
+              <p className="text-sm text-slate-400">{wishText.wishesWallEmpty}</p>
             ) : (
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 {wishes.map((w) => (

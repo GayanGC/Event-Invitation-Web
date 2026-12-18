@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import bcrypt from "bcryptjs";
 import { z } from "zod";
 import connectDB from "@/lib/mongodb";
-import User from "@/models/User";
+import User, { isAdminEmail } from "@/models/User";
 import { sendWelcomeEmail } from "@/lib/email";
 
 const registerSchema = z.object({
@@ -44,6 +44,7 @@ export async function POST(req: NextRequest) {
       name,
       email: normalizedEmail,
       passwordHash,
+      role: isAdminEmail(normalizedEmail) ? "ADMIN" : "CUSTOMER",
     });
 
     // Non-blocking welcome email with console fallback
@@ -58,6 +59,7 @@ export async function POST(req: NextRequest) {
           id: user._id.toString(),
           name: user.name,
           email: user.email,
+          role: user.role,
           plan: user.plan,
         },
       },

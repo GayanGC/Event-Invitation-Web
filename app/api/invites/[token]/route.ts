@@ -140,6 +140,12 @@ export async function POST(
     if (!event) {
       return NextResponse.json({ error: "Event not found" }, { status: 404 });
     }
+    if ((event.planTier ?? "FREE_PREVIEW") !== "CARD_AND_DASHBOARD") {
+      return NextResponse.json(
+        { error: "RSVP is not enabled for this invitation package" },
+        { status: 403 }
+      );
+    }
 
     const body = await req.json();
     const parsed = rsvpSchema.safeParse(body);
@@ -152,13 +158,21 @@ export async function POST(
 
     const data = parsed.data;
     const totalRequested = data.adultsCount + data.kidsCount;
-    if (data.rsvpStatus === "accepted" && totalRequested > invite.maxGuests) {
-      return NextResponse.json(
-        {
-          error: `Total guests cannot exceed your reserved party size of ${invite.maxGuests}.`,
-        },
-        { status: 400 }
-      );
+    if (data.rsvpStatus === "accepted") {
+      if (data.adultsCount < 1) {
+        return NextResponse.json(
+          { error: "At least 1 adult is required when accepting." },
+          { status: 400 }
+        );
+      }
+      if (totalRequested > invite.maxGuests) {
+        return NextResponse.json(
+          {
+            error: `Total guests cannot exceed your allocated seats of ${invite.maxGuests}.`,
+          },
+          { status: 400 }
+        );
+      }
     }
 
     invite.rsvpStatus = data.rsvpStatus;

@@ -45,6 +45,40 @@ export const CATEGORY_DEFAULTS: Record<
   },
 };
 
+export function getCategoryWishLabels(
+  eventType: EventCategory | undefined,
+  lang: SupportedLanguage
+): { wishLabel: string; wishPlaceholder: string; wishesWallEmpty: string } {
+  if ((eventType ?? "WEDDING") === "WEDDING") {
+    return {
+      wishLabel: TRANSLATIONS[lang].wishLabel,
+      wishPlaceholder: TRANSLATIONS[lang].wishPlaceholder,
+      wishesWallEmpty: TRANSLATIONS[lang].wishesWallEmpty,
+    };
+  }
+  const map: Record<
+    SupportedLanguage,
+    { wishLabel: string; wishPlaceholder: string; wishesWallEmpty: string }
+  > = {
+    en: {
+      wishLabel: "Leave a Wish or Message for the Event",
+      wishPlaceholder: "Write a warm note for the Wishes Wall...",
+      wishesWallEmpty: "Be the first to leave a message on the Wishes Wall!",
+    },
+    si: {
+      wishLabel: "උත්සවයට සුබ පැතුමක් හෝ පණිවිඩයක් එක් කරන්න",
+      wishPlaceholder: "සුබ පැතුම් පුවරුව සඳහා ඔබගේ පණිවිඩය ලියන්න...",
+      wishesWallEmpty: "පළමු සුබ පැතුම එක් කරන්න!",
+    },
+    ta: {
+      wishLabel: "நிகழ்வுக்கு வாழ்த்து அல்லது செய்தியை எழுதுங்கள்",
+      wishPlaceholder: "வாழ்த்துச் சுவரில் உங்கள் செய்தியை எழுதுங்கள்...",
+      wishesWallEmpty: "வாழ்த்துச் சுவரில் முதல் செய்தியை எழுதுங்கள்!",
+    },
+  };
+  return map[lang];
+}
+
 export interface InviteTranslations {
   languageName: string;
   invitedBadge: string;
@@ -90,6 +124,18 @@ export interface InviteTranslations {
   tapToOpen: string;
   musicMute: string;
   musicUnmute: string;
+  alcoholQuestion: string;
+  yesLabel: string;
+  noLabel: string;
+  alcoholAdultsLabel: string;
+  vegQuestion: string;
+  vegYesOption: string;
+  vegNoOption: string;
+  vegGuestsCountLabel: string;
+  allocatedSeats: string;
+  reduceHint: string;
+  vegShort: string;
+  alcoholShort: string;
 }
 
 export const TRANSLATIONS: Record<SupportedLanguage, InviteTranslations> = {
@@ -138,6 +184,18 @@ export const TRANSLATIONS: Record<SupportedLanguage, InviteTranslations> = {
     tapToOpen: "Tap to Open",
     musicMute: "Mute Music",
     musicUnmute: "Play Music",
+    alcoholQuestion: "Will you consume alcoholic beverages?",
+    yesLabel: "Yes",
+    noLabel: "No",
+    alcoholAdultsLabel: "How many adults?",
+    vegQuestion: "Are you Vegetarian?",
+    vegYesOption: "Yes (Vegetarian)",
+    vegNoOption: "No (Non-Vegetarian)",
+    vegGuestsCountLabel: "How many vegetarian guests?",
+    allocatedSeats: "Allocated Seats",
+    reduceHint: "Reduce if fewer attending",
+    vegShort: "Vegetarian?",
+    alcoholShort: "Alcoholic Drinks?",
   },
   si: {
     languageName: "සිංහල",
@@ -184,6 +242,18 @@ export const TRANSLATIONS: Record<SupportedLanguage, InviteTranslations> = {
     tapToOpen: "විවෘත කිරීමට ඔබන්න",
     musicMute: "සංගීතය නිහඬ කරන්න",
     musicUnmute: "සංගීතය වාදනය කරන්න",
+    alcoholQuestion: "ඔබ මත්පැන් පානය කරනවාද?",
+    yesLabel: "ඔව්",
+    noLabel: "නැත",
+    alcoholAdultsLabel: "වැඩිහිටියන් කී දෙනෙක්ද?",
+    vegQuestion: "ඔබ නිර්මාංශ (Vegetarian) ද?",
+    vegYesOption: "ඔව් (නිර්මාංශයි)",
+    vegNoOption: "නැත (නිර්මාංශ නොවේ)",
+    vegGuestsCountLabel: "නිර්මාංශ අමුත්තන් කී දෙනෙක්ද?",
+    allocatedSeats: "වෙන් කළ ආසන",
+    reduceHint: "අඩු පිරිසක් පැමිණේ නම් අඩු කරන්න",
+    vegShort: "නිර්මාංශද?",
+    alcoholShort: "මත්පැන්?",
   },
   ta: {
     languageName: "தமிழ்",
@@ -230,5 +300,17 @@ export const TRANSLATIONS: Record<SupportedLanguage, InviteTranslations> = {
     tapToOpen: "திறக்க தட்டவும்",
     musicMute: "இசையை நிறுத்து",
     musicUnmute: "இசையை இயக்கு",
+    alcoholQuestion: "நீங்கள் மதுபானம் அருந்துவீர்களா?",
+    yesLabel: "ஆம்",
+    noLabel: "இல்லை",
+    alcoholAdultsLabel: "எத்தனை பெரியவர்கள்?",
+    vegQuestion: "நீங்கள் சைவ உணவு (Vegetarian) உண்பவரா?",
+    vegYesOption: "ஆம் (சைவம்)",
+    vegNoOption: "இல்லை (அசைவம்)",
+    vegGuestsCountLabel: "எத்தனை சைவ விருந்தினர்கள்?",
+    allocatedSeats: "ஒதுக்கப்பட்ட இடங்கள்",
+    reduceHint: "குறைவானவர்கள் வந்தால் குறைக்கவும்",
+    vegShort: "சைவமா?",
+    alcoholShort: "மதுபானமா?",
   },
 };

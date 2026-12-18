@@ -11,7 +11,6 @@ interface MongooseCache {
 
 // Extend the NodeJS global type to include our cache
 declare global {
-  // eslint-disable-next-line no-var
   var mongooseCache: MongooseCache | undefined;
 }
 
@@ -30,11 +29,11 @@ if (!global.mongooseCache) {
  * await connectDB();
  */
 export async function connectDB(): Promise<typeof mongoose> {
-  const MONGODB_URI = process.env.MONGODB_URI;
+  const MONGODB_URI = process.env.MONGODB_URI || process.env.MONGO_URI;
 
   if (!MONGODB_URI) {
     throw new Error(
-      "Please define the MONGODB_URI environment variable in .env.local"
+      "Please define the MONGODB_URI or MONGO_URI environment variable in .env.local"
     );
   }
 

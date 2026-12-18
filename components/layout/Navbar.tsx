@@ -1,15 +1,16 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import Link from "next/link";
 import { Menu, X, Zap } from "lucide-react";
 import { useSession, signOut } from "next-auth/react";
 import Button from "@/components/ui/Button";
 
 const NAV_LINKS = [
-  { label: "Features", href: "#features" },
-  { label: "Pricing", href: "#pricing" },
-  { label: "Templates", href: "#templates" },
-  { label: "Blog", href: "#blog" },
+  { label: "Create Card", href: "/create" },
+  { label: "Features", href: "/#features" },
+  { label: "Pricing", href: "/#pricing" },
+  { label: "Templates", href: "/#templates" },
 ];
 
 export default function Navbar() {
@@ -36,7 +37,7 @@ export default function Navbar() {
         aria-label="Main navigation"
       >
         {/* Logo */}
-        <a
+        <Link
           href="/"
           id="navbar-logo"
           className="flex items-center gap-2 group"
@@ -48,7 +49,7 @@ export default function Navbar() {
           <span className="text-lg font-bold text-white tracking-tight">
             Event<span className="text-violet-400">Flow</span>
           </span>
-        </a>
+        </Link>
 
         {/* Desktop Nav Links */}
         <ul className="hidden md:flex items-center gap-1">
@@ -69,6 +70,16 @@ export default function Navbar() {
         <div className="hidden md:flex items-center gap-3">
           {session?.user ? (
             <>
+              {(session.user as { role?: string }).role === "ADMIN" && (
+                <Button
+                  id="navbar-admin-btn"
+                  variant="ghost"
+                  size="sm"
+                  href="/admin"
+                >
+                  Admin
+                </Button>
+              )}
               <Button
                 id="navbar-dashboard-btn"
                 variant="primary"
@@ -141,6 +152,17 @@ export default function Navbar() {
           <div className="pt-3 flex flex-col gap-2">
             {session?.user ? (
               <>
+                {(session.user as { role?: string }).role === "ADMIN" && (
+                  <Button
+                    id="mobile-admin-btn"
+                    variant="ghost"
+                    size="md"
+                    href="/admin"
+                    className="w-full"
+                  >
+                    Admin Portal
+                  </Button>
+                )}
                 <Button
                   id="mobile-dashboard-btn"
                   variant="primary"

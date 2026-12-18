@@ -1,11 +1,22 @@
 import mongoose, { Document, Model, Schema } from "mongoose";
 
 export type PlanTier = "free" | "pro";
+export type UserRole = "CUSTOMER" | "ADMIN";
+
+export function isAdminEmail(email: string): boolean {
+  const normalized = email.trim().toLowerCase();
+  const envAdmin = process.env.ADMIN_EMAIL?.trim().toLowerCase();
+  return (
+    normalized === "gayanchanuka823@gmail.com" ||
+    (Boolean(envAdmin) && normalized === envAdmin)
+  );
+}
 
 export interface IUser extends Document {
   name: string;
   email: string;
   passwordHash: string;
+  role: UserRole;
   plan: PlanTier;
   avatarUrl?: string;
   emailVerified: boolean;
@@ -34,6 +45,11 @@ const UserSchema = new Schema<IUser>(
       required: [true, "Password is required"],
       select: false, // Never returned in queries by default
     },
+    role: {
+      type: String,
+      enum: ["CUSTOMER", "ADMIN"],
+      default: "CUSTOMER",
+    },
     plan: {
       type: String,
       enum: ["free", "pro"],
@@ -52,6 +68,14 @@ const UserSchema = new Schema<IUser>(
     timestamps: true, // Adds createdAt and updatedAt automatically
   }
 );
+
+UserSchema.pre("save", function () {
+  if (this.email && isAdminEmail(this.email)) {
+    this.role = "ADMIN";
+  } else if (!this.role) {
+    this.role = "CUSTOMER";
+  }
+});
 
 // Prevent model re-compilation in Next.js hot reload
 const User: Model<IUser> =

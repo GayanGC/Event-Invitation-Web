@@ -36,7 +36,7 @@ export default function HeroSection() {
         {/* Badge */}
         <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-violet-500/10 border border-violet-500/20 text-violet-300 text-sm font-medium mb-8 backdrop-blur-sm">
           <Sparkles className="w-4 h-4" />
-          <span>Now with AI-powered invitation design</span>
+          <span>Weddings • Parties • Get-Togethers &amp; Reunions</span>
         </div>
 
         {/* Headline */}
@@ -53,8 +53,12 @@ export default function HeroSection() {
 
         {/* Subtext */}
         <p className="text-lg sm:text-xl text-slate-400 max-w-2xl mx-auto mb-10 leading-relaxed">
-          Design stunning digital invitations, manage RSVPs effortlessly, and
-          delight your guests — all from one beautifully simple platform.
+          Craft luxury trilingual invitations for{" "}
+          <span className="text-white font-medium">Weddings</span>,{" "}
+          <span className="text-white font-medium">Parties</span>, and{" "}
+          <span className="text-white font-medium">Get-Togethers</span> — with
+          interactive wax-seal envelopes, smart RSVP caps, Kids plate discounts,
+          Bar planner analytics, and QR check-in.
         </p>
 
         {/* CTA Buttons */}

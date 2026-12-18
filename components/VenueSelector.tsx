@@ -20,12 +20,7 @@ export default function VenueSelector({
   label = "Venue / Hotel",
 }: VenueSelectorProps) {
   const [open, setOpen] = useState(false);
-  const [query, setQuery] = useState(venueName);
   const containerRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    setQuery(venueName);
-  }, [venueName]);
 
   useEffect(() => {
     function handleOutsideClick(e: MouseEvent) {
@@ -41,7 +36,7 @@ export default function VenueSelector({
   }, []);
 
   const filteredGroups = useMemo(() => {
-    const q = query.trim().toLowerCase();
+    const q = venueName.trim().toLowerCase();
     if (!q) return SRI_LANKAN_VENUE_GROUPS;
 
     return SRI_LANKAN_VENUE_GROUPS.map((group) => ({
@@ -53,9 +48,9 @@ export default function VenueSelector({
           group.region.toLowerCase().includes(q)
       ),
     })).filter((g) => g.venues.length > 0);
-  }, [query]);
+  }, [venueName]);
 
-  const trimmedQuery = query.trim();
+  const trimmedQuery = venueName.trim();
   const hasExactMatch = useMemo(() => {
     const lower = trimmedQuery.toLowerCase();
     return SRI_LANKAN_VENUE_GROUPS.some((g) =>
@@ -64,7 +59,6 @@ export default function VenueSelector({
   }, [trimmedQuery]);
 
   function handleSelectPreset(venue: WeddingVenue) {
-    setQuery(venue.name);
     onSelect({ venueName: venue.name, venueMapUrl: venue.mapsUrl });
     setOpen(false);
   }
@@ -94,12 +88,11 @@ export default function VenueSelector({
         <input
           type="text"
           required={required}
-          value={query}
+          value={venueName}
           placeholder="Search Sri Lankan hotel, hall, or type custom venue..."
           onFocus={() => setOpen(true)}
           onChange={(e) => {
             const val = e.target.value;
-            setQuery(val);
             setOpen(true);
             onSelect({ venueName: val, venueMapUrl });
           }}

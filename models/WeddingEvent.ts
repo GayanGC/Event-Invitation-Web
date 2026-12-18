@@ -1,6 +1,7 @@
 import mongoose, { Document, Model, Schema, Types } from "mongoose";
 
 export type WeddingEventStatus = "draft" | "published" | "archived";
+export type EventPlanTier = "FREE_PREVIEW" | "CARD_ONLY" | "CARD_AND_DASHBOARD";
 export type SupportedLanguage = "en" | "si" | "ta";
 export type EventCategory = "WEDDING" | "PARTY" | "GET_TOGETHER";
 export type ThemePreset =
@@ -29,6 +30,13 @@ export type MusicMood =
   | "KANDYAN_INSTRUMENTAL"
   | "LOUNGE_CELEBRATION";
 
+export type FontStyle = "CALLIGRAPHY" | "ROYAL_SERIF" | "MODERN_CHIC";
+export type FrameStyle =
+  | "FLORAL_ARCH"
+  | "ROYAL_FILIGREE"
+  | "FESTIVE_SPARKLE"
+  | "MINIMAL_GOLD";
+
 export interface IWeddingEvent extends Document {
   host: Types.ObjectId;
   eventType: EventCategory;
@@ -47,6 +55,11 @@ export interface IWeddingEvent extends Document {
   themePreset: ThemePreset;
   themeColor: string;
   accentColor: string;
+  fontStyle: FontStyle;
+  frameStyle: FrameStyle;
+  dressCode?: string;
+  customBgColor?: string;
+  customAccentColor?: string;
   defaultLanguage: SupportedLanguage;
   customMessage: {
     en: string;
@@ -68,6 +81,8 @@ export interface IWeddingEvent extends Document {
     mocktailsEnabled: boolean;
   };
   wishesWallEnabled: boolean;
+  planTier: EventPlanTier;
+  templateId: string;
   status: WeddingEventStatus;
   createdAt: Date;
   updatedAt: Date;
@@ -180,6 +195,34 @@ const WeddingEventSchema = new Schema<IWeddingEvent>(
       type: String,
       default: "#d4af37",
     },
+    fontStyle: {
+      type: String,
+      enum: ["CALLIGRAPHY", "ROYAL_SERIF", "MODERN_CHIC"],
+      default: "CALLIGRAPHY",
+    },
+    frameStyle: {
+      type: String,
+      enum: [
+        "FLORAL_ARCH",
+        "ROYAL_FILIGREE",
+        "FESTIVE_SPARKLE",
+        "MINIMAL_GOLD",
+      ],
+      default: "ROYAL_FILIGREE",
+    },
+    dressCode: {
+      type: String,
+      default: "",
+      trim: true,
+    },
+    customBgColor: {
+      type: String,
+      default: "",
+    },
+    customAccentColor: {
+      type: String,
+      default: "",
+    },
     defaultLanguage: {
       type: String,
       enum: ["en", "si", "ta"],
@@ -219,6 +262,16 @@ const WeddingEventSchema = new Schema<IWeddingEvent>(
     wishesWallEnabled: {
       type: Boolean,
       default: true,
+    },
+    planTier: {
+      type: String,
+      enum: ["FREE_PREVIEW", "CARD_ONLY", "CARD_AND_DASHBOARD"],
+      default: "FREE_PREVIEW",
+    },
+    templateId: {
+      type: String,
+      default: "",
+      trim: true,
     },
     status: {
       type: String,

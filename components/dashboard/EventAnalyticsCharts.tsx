@@ -102,7 +102,7 @@ export default function EventAnalyticsCharts({
       {/* Bar Planner Preferences */}
       <div className="rounded-2xl bg-white/[0.03] border border-white/10 p-5">
         <h3 className="text-sm font-semibold text-slate-200 mb-4">
-          Bar Planner Drink Demand
+          Alcoholic vs Non-Alcoholic Headcount
         </h3>
         <div className="h-60">
           <ResponsiveContainer width="100%" height="100%">

@@ -75,7 +75,7 @@ export default function RegisterPage() {
             Create your account
           </h1>
           <p className="text-slate-400 text-sm text-center mb-8">
-            Free forever. No credit card required.
+            Create event invitations, manage guest lists &amp; track RSVPs free.
           </p>
 
           {error && (

@@ -62,7 +62,7 @@ export default function LoginPage() {
             Welcome back
           </h1>
           <p className="text-slate-400 text-sm text-center mb-8">
-            Log in to manage your wedding invitations &amp; RSVPs
+            Log in to manage your event invitations, guest lists &amp; RSVPs
           </p>
 
           {error && (

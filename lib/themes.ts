@@ -182,3 +182,47 @@ export function getDefaultPresetForCategory(
   if (eventType === "GET_TOGETHER") return "BOTANICAL_WARMTH";
   return "UDARATA_ROYAL";
 }
+
+function isDarkHex(hex: string): boolean {
+  const clean = hex.replace("#", "");
+  if (clean.length !== 6) return false;
+  const r = parseInt(clean.slice(0, 2), 16);
+  const g = parseInt(clean.slice(2, 4), 16);
+  const b = parseInt(clean.slice(4, 6), 16);
+  const luminance = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+  return luminance < 0.52;
+}
+
+export function applyCustomColors(
+  base: LuxuryThemeConfig,
+  customBgColor?: string,
+  customAccentColor?: string
+): LuxuryThemeConfig {
+  const bg = customBgColor?.trim();
+  const accent = customAccentColor?.trim();
+  if (!bg && !accent) return base;
+
+  const dark = bg ? isDarkHex(bg) : base.isDark;
+  const resolvedAccent = accent || base.innerBorder;
+
+  return {
+    ...base,
+    isDark: dark,
+    cardBg: bg
+      ? `radial-gradient(circle at 50% 12%, ${bg}ee 0%, ${bg} 55%, ${
+          dark ? "#05070e" : "#f8fafc"
+        } 100%)`
+      : base.cardBg,
+    innerBorder: resolvedAccent,
+    accentColor: resolvedAccent,
+    sealBorder: resolvedAccent,
+    textPrimary: bg ? (dark ? "#fefce8" : "#1e1b4b") : base.textPrimary,
+    textSecondary: bg ? (dark ? "#e2e8f0" : "#475569") : base.textSecondary,
+    ribbonBg: accent ? `${resolvedAccent}22` : base.ribbonBg,
+    ribbonText: bg
+      ? dark
+        ? resolvedAccent
+        : base.themeColor
+      : base.ribbonText,
+  };
+}

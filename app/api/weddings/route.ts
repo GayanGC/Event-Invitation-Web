@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { auth } from "@/auth";
 import connectDB from "@/lib/mongodb";
-import WeddingEvent from "@/models/WeddingEvent";
+import WeddingEvent, { type ThemePreset } from "@/models/WeddingEvent";
 import GuestInvite from "@/models/GuestInvite";
 import { getDefaultPresetForCategory, resolveThemeConfig } from "@/lib/themes";
 import { CATEGORY_DEFAULTS } from "@/lib/i18n";
@@ -19,6 +19,17 @@ const createWeddingSchema = z.object({
   venueAddress: z.string().trim().optional(),
   venueMapUrl: z.string().trim().optional(),
   defaultLanguage: z.enum(["en", "si", "ta"]).optional(),
+  templateId: z.string().trim().max(100).optional(),
+  themePreset: z.string().trim().max(60).optional(),
+  frameStyle: z.enum(["FLORAL_ARCH", "ROYAL_FILIGREE", "FESTIVE_SPARKLE", "MINIMAL_GOLD"]).optional(),
+  fontStyle: z.enum(["CALLIGRAPHY", "ROYAL_SERIF", "MODERN_CHIC"]).optional(),
+  illustrationType: z.enum(["AUTO", "KANDYAN_COUPLE", "FLORAL_RINGS", "CHAMPAGNE_TOAST", "REUNION_CREST", "NONE"]).optional(),
+  themeColor: z.string().trim().max(30).optional(),
+  accentColor: z.string().trim().max(30).optional(),
+  customBgColor: z.string().trim().max(30).optional(),
+  customAccentColor: z.string().trim().max(30).optional(),
+  dressCode: z.string().trim().max(120).optional(),
+  musicMood: z.enum(["NONE", "ROMANTIC_PIANO", "KANDYAN_INSTRUMENTAL", "LOUNGE_CELEBRATION"]).optional(),
 });
 
 export async function GET() {
@@ -113,7 +124,8 @@ export async function POST(req: NextRequest) {
     const data = parsed.data;
     const eventType = data.eventType ?? "WEDDING";
     const defaultPreset = getDefaultPresetForCategory(eventType);
-    const theme = resolveThemeConfig(defaultPreset);
+    const chosenPreset = (data.themePreset || defaultPreset) as ThemePreset;
+    const theme = resolveThemeConfig(chosenPreset);
 
     const event = await WeddingEvent.create({
       host: session.user.id,
@@ -128,10 +140,19 @@ export async function POST(req: NextRequest) {
       venueAddress: data.venueAddress || "",
       venueMapUrl: data.venueMapUrl || "",
       defaultLanguage: data.defaultLanguage || "en",
-      themePreset: defaultPreset,
-      themeColor: theme.themeColor,
-      accentColor: theme.accentColor,
+      templateId: data.templateId || "",
+      themePreset: chosenPreset,
+      frameStyle: data.frameStyle || "ROYAL_FILIGREE",
+      fontStyle: data.fontStyle || "CALLIGRAPHY",
+      illustrationType: data.illustrationType || "AUTO",
+      themeColor: data.themeColor || theme.themeColor,
+      accentColor: data.accentColor || theme.accentColor,
+      customBgColor: data.customBgColor || "",
+      customAccentColor: data.customAccentColor || "",
+      dressCode: data.dressCode || "",
+      musicMood: data.musicMood || "NONE",
       customMessage: CATEGORY_DEFAULTS[eventType].message,
+      planTier: "FREE_PREVIEW",
       status: "published",
     });
 

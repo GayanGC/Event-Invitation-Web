@@ -13,9 +13,9 @@ import {
 const features = [
   {
     icon: CalendarDays,
-    title: "Beautiful Event Pages",
+    title: "Weddings, Parties & Get-Togethers",
     description:
-      "Create stunning event pages in minutes with our drag-and-drop editor. Choose from 50+ professionally designed templates.",
+      "First-class support for Weddings, Birthday Parties, and Batch Reunions with category-tailored luxury themes, wax seals, and print-ready cards.",
     color: "violet",
     gradient: "from-violet-500 to-purple-600",
     glow: "shadow-violet-500/20",
@@ -40,9 +40,9 @@ const features = [
   },
   {
     icon: BarChart3,
-    title: "Event Analytics",
+    title: "Catering, Kids Plates & Bar Planner",
     description:
-      "Understand your audience with detailed analytics: open rates, RSVP trends, traffic sources, and engagement metrics.",
+      "Track real-time RSVP analytics, automatic Kids plate discount savings, Vegetarian headcounts, and Alcoholic vs Soft Drink ratios.",
     color: "cyan",
     gradient: "from-cyan-500 to-teal-600",
     glow: "shadow-cyan-500/20",
@@ -58,9 +58,9 @@ const features = [
   },
   {
     icon: Globe,
-    title: "Multi-Platform Sharing",
+    title: "Trilingual & WhatsApp Sharing",
     description:
-      "Share your event across email, WhatsApp, Instagram, and more. One link, beautiful everywhere.",
+      "Instant English, සිංහල, and தமிழ் switching with one-click WhatsApp wa.me links, public group links, and automated email passes.",
     color: "orange",
     gradient: "from-orange-500 to-amber-600",
     glow: "shadow-orange-500/20",

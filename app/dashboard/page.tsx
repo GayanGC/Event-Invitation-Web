@@ -11,6 +11,8 @@ import {
   BarChart3,
   Loader2,
   Heart,
+  Trash2,
+  X,
 } from "lucide-react";
 import TimeSelector from "@/components/ui/TimeSelector";
 import VenueSelector from "@/components/VenueSelector";
@@ -37,12 +39,42 @@ interface WeddingEventSummary {
   };
 }
 
+const CATEGORY_META = {
+  WEDDING: {
+    badge: "Wedding",
+    modalTitle: "Create Wedding Invitation",
+    modalSubtitle:
+      "Design a trilingual wedding invite with Couple details, Kids plate discounts, and Bar planner.",
+    titleLabel: "Event Title",
+    hostLabel: "Couple",
+  },
+  PARTY: {
+    badge: "Party",
+    modalTitle: "Create Party Invitation",
+    modalSubtitle:
+      "Ideal for birthdays, anniversaries, and private celebrations with smart RSVP & QR entry.",
+    titleLabel: "Event Title",
+    hostLabel: "Host / Guest of Honor Name",
+  },
+  GET_TOGETHER: {
+    badge: "Get-Together",
+    modalTitle: "Create Get-Together Invitation",
+    modalSubtitle:
+      "Tailored for batch reunions, family gatherings, and corporate meetups.",
+    titleLabel: "Gathering / Reunion Title",
+    hostLabel: "Organizer / Group Name",
+  },
+} as const;
+
 export default function DashboardPage() {
   const [events, setEvents] = useState<WeddingEventSummary[]>([]);
   const [loading, setLoading] = useState(true);
   const [creating, setCreating] = useState(false);
   const [showModal, setShowModal] = useState(false);
   const [error, setError] = useState("");
+  const [deleteTarget, setDeleteTarget] = useState<WeddingEventSummary | null>(null);
+  const [deleting, setDeleting] = useState(false);
+  const [toast, setToast] = useState<{ type: "success" | "error"; text: string } | null>(null);
 
   const [form, setForm] = useState({
     eventType: "WEDDING" as "WEDDING" | "PARTY" | "GET_TOGETHER",
@@ -112,6 +144,37 @@ export default function DashboardPage() {
     }
   }
 
+  async function handleDeleteConfirm() {
+    if (!deleteTarget) return;
+    setDeleting(true);
+    try {
+      const res = await fetch(`/api/weddings/${deleteTarget._id}`, {
+        method: "DELETE",
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        setToast({
+          type: "error",
+          text: data.error ?? "Failed to delete event",
+        });
+        return;
+      }
+      setEvents((prev) => prev.filter((ev) => ev._id !== deleteTarget._id));
+      setToast({
+        type: "success",
+        text: `"${deleteTarget.title}" and its guest invites were deleted.`,
+      });
+      setDeleteTarget(null);
+    } catch {
+      setToast({
+        type: "error",
+        text: "Network error while deleting event",
+      });
+    } finally {
+      setDeleting(false);
+    }
+  }
+
   const totalInvites = events.reduce((acc, e) => acc + e.stats.totalInvites, 0);
   const totalConfirmedGuests = events.reduce(
     (acc, e) => acc + e.stats.totalAdults + e.stats.totalKids,
@@ -124,10 +187,10 @@ export default function DashboardPage() {
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
           <h1 className="text-2xl sm:text-3xl font-extrabold text-white">
-            Wedding &amp; Event Dashboard
+            Event &amp; Invitation Dashboard
           </h1>
           <p className="text-slate-400 text-sm mt-1">
-            Manage trilingual invitations, QR check-ins, Kids plates, Bar planner, and Wishes Wall.
+            Manage Weddings, Parties, and Get-Togethers with trilingual invites, QR check-ins, and hospitality planning.
           </p>
         </div>
         <button
@@ -136,9 +199,30 @@ export default function DashboardPage() {
           className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-gradient-to-r from-violet-600 to-indigo-600 hover:from-violet-500 hover:to-indigo-500 text-white text-sm font-semibold shadow-lg shadow-violet-500/25 transition-all cursor-pointer"
         >
           <Plus className="w-4 h-4" />
-          New Wedding Event
+          Create Event
         </button>
       </div>
+
+      {toast && (
+        <div
+          role="status"
+          className={`rounded-xl px-4 py-3 text-sm flex items-center justify-between gap-3 border ${
+            toast.type === "success"
+              ? "bg-emerald-500/10 border-emerald-500/30 text-emerald-300"
+              : "bg-red-500/10 border-red-500/30 text-red-300"
+          }`}
+        >
+          <span>{toast.text}</span>
+          <button
+            type="button"
+            onClick={() => setToast(null)}
+            aria-label="Dismiss notification"
+            className="p-1 rounded-lg hover:bg-white/10 transition-colors cursor-pointer"
+          >
+            <X className="w-4 h-4" />
+          </button>
+        </div>
+      )}
 
       {/* Summary Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
@@ -176,10 +260,10 @@ export default function DashboardPage() {
         <div className="rounded-2xl bg-white/[0.02] border border-dashed border-white/15 p-12 text-center">
           <Heart className="w-10 h-10 text-pink-400 mx-auto mb-3" />
           <h2 className="text-lg font-bold text-white">
-            Create your first wedding invitation
+            Create your first event invitation
           </h2>
           <p className="text-slate-400 text-sm max-w-md mx-auto mt-1 mb-6">
-            Set up your trilingual (EN / සිංහල / தமிழ்) digital invite, track Kids plate discounts, and generate unique QR passes for every guest.
+            Set up a trilingual (EN / සිංහල / தமிழ்) digital invite for a Wedding, Party, or Get-Together with smart RSVPs and unique QR passes.
           </p>
           <button
             type="button"
@@ -187,7 +271,7 @@ export default function DashboardPage() {
             className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-violet-600 hover:bg-violet-500 text-white text-sm font-semibold transition-all cursor-pointer"
           >
             <Plus className="w-4 h-4" />
-            Create Wedding Event
+            Create Event
           </button>
         </div>
       ) : (
@@ -201,7 +285,8 @@ export default function DashboardPage() {
                 <div className="flex items-start justify-between gap-2">
                   <div>
                     <span className="inline-block px-2.5 py-0.5 rounded-full text-xs font-medium bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 mb-2">
-                      {ev.eventType ?? "WEDDING"} • {ev.defaultLanguage.toUpperCase()}
+                      {CATEGORY_META[ev.eventType ?? "WEDDING"].badge} •{" "}
+                      {ev.defaultLanguage.toUpperCase()}
                     </span>
                     <h2 className="text-xl font-bold text-white">
                       {ev.title}
@@ -214,6 +299,15 @@ export default function DashboardPage() {
                         : ev.venueName}
                     </p>
                   </div>
+                  <button
+                    type="button"
+                    onClick={() => setDeleteTarget(ev)}
+                    aria-label={`Delete ${ev.title}`}
+                    title="Delete event"
+                    className="p-2 rounded-lg text-slate-400 hover:text-red-400 hover:bg-red-500/10 transition-colors cursor-pointer shrink-0"
+                  >
+                    <Trash2 className="w-4 h-4" />
+                  </button>
                 </div>
 
                 <div className="mt-4 space-y-1.5 text-sm text-slate-400">
@@ -263,12 +357,12 @@ export default function DashboardPage() {
       {/* Create Event Modal */}
       {showModal && (
         <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="w-full max-w-lg rounded-2xl bg-slate-900 border border-white/10 p-6 shadow-2xl">
+          <div className="w-full max-w-lg rounded-2xl bg-slate-900 border border-white/10 p-6 shadow-2xl max-h-[92vh] overflow-y-auto">
             <h2 className="text-xl font-bold text-white mb-1">
-              Create Wedding Event
+              {CATEGORY_META[form.eventType].modalTitle}
             </h2>
             <p className="text-sm text-slate-400 mb-5">
-              You can customize trilingual messages, Kids plate discounts, and Bar planner settings right after.
+              {CATEGORY_META[form.eventType].modalSubtitle}
             </p>
 
             {error && (
@@ -308,7 +402,7 @@ export default function DashboardPage() {
 
               <div>
                 <label className="block text-xs font-medium text-slate-300 mb-1">
-                  Event Title
+                  {CATEGORY_META[form.eventType].titleLabel}
                 </label>
                 <input
                   required
@@ -359,7 +453,7 @@ export default function DashboardPage() {
               ) : (
                 <div>
                   <label className="block text-xs font-medium text-slate-300 mb-1">
-                    Host / Organizer Name
+                    {CATEGORY_META[form.eventType].hostLabel}
                   </label>
                   <input
                     required
@@ -367,7 +461,11 @@ export default function DashboardPage() {
                     onChange={(e) =>
                       setForm({ ...form, hostName: e.target.value })
                     }
-                    placeholder="Gayan & Team"
+                    placeholder={
+                      form.eventType === "PARTY"
+                        ? "Nethmi Silva"
+                        : "Batch 2016 Organizing Committee"
+                    }
                     className="w-full px-3.5 py-2.5 rounded-xl bg-white/5 border border-white/10 text-white text-sm focus:outline-none focus:ring-2 focus:ring-violet-500"
                   />
                 </div>
@@ -456,6 +554,51 @@ export default function DashboardPage() {
                 </button>
               </div>
             </form>
+          </div>
+        </div>
+      )}
+
+      {/* Delete Confirmation Modal */}
+      {deleteTarget && (
+        <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className="w-full max-w-md rounded-2xl bg-slate-900 border border-white/10 p-6 shadow-2xl space-y-4">
+            <div className="flex items-start gap-3">
+              <div className="p-2.5 rounded-xl bg-red-500/15 border border-red-500/30 text-red-400 shrink-0">
+                <Trash2 className="w-5 h-5" />
+              </div>
+              <div>
+                <h2 className="text-lg font-bold text-white">
+                  Delete Event?
+                </h2>
+                <p className="text-sm text-slate-300 mt-1">
+                  Delete{" "}
+                  <span className="font-semibold text-white">
+                    {deleteTarget.title}
+                  </span>{" "}
+                  and all associated guest invites? This action cannot be undone.
+                </p>
+              </div>
+            </div>
+
+            <div className="flex justify-end gap-3 pt-2">
+              <button
+                type="button"
+                disabled={deleting}
+                onClick={() => setDeleteTarget(null)}
+                className="px-4 py-2 rounded-xl text-sm text-slate-300 hover:bg-white/5 cursor-pointer disabled:opacity-50"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                disabled={deleting}
+                onClick={handleDeleteConfirm}
+                className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-red-600 hover:bg-red-500 text-white text-sm font-semibold cursor-pointer disabled:opacity-60"
+              >
+                {deleting && <Loader2 className="w-4 h-4 animate-spin" />}
+                Delete Event
+              </button>
+            </div>
           </div>
         </div>
       )}

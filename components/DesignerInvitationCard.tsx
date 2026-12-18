@@ -8,15 +8,20 @@ import {
   Volume2,
   VolumeX,
   Sparkles,
+  Shirt,
+  Hourglass,
 } from "lucide-react";
 import type {
   EventCategory,
+  EventPlanTier,
+  FontStyle,
+  FrameStyle,
   IllustrationType,
   MusicMood,
   SupportedLanguage,
   ThemePreset,
 } from "@/models/WeddingEvent";
-import { resolveThemeConfig } from "@/lib/themes";
+import { applyCustomColors, resolveThemeConfig } from "@/lib/themes";
 import { CATEGORY_DEFAULTS, TRANSLATIONS } from "@/lib/i18n";
 import { AmbientAudioPlayer } from "@/lib/ambientAudio";
 
@@ -35,6 +40,12 @@ export interface DesignerCardEvent {
   illustrationType?: IllustrationType;
   musicMood?: MusicMood;
   themePreset?: ThemePreset | string;
+  fontStyle?: FontStyle;
+  frameStyle?: FrameStyle;
+  dressCode?: string;
+  customBgColor?: string;
+  customAccentColor?: string;
+  planTier?: EventPlanTier;
   customMessage: { en: string; si: string; ta: string };
 }
 
@@ -45,6 +56,7 @@ interface DesignerInvitationCardProps {
   isOpened: boolean;
   onOpen?: () => void;
   printMode?: boolean;
+  watermarked?: boolean;
 }
 
 function getInitials(event: DesignerCardEvent): string {
@@ -73,41 +85,167 @@ function resolveIllustration(
   return "FLORAL_RINGS";
 }
 
+function getCountdownLabel(dateStr: string): string | null {
+  if (!dateStr) return null;
+  const target = new Date(dateStr);
+  if (Number.isNaN(target.getTime())) return null;
+  const now = new Date();
+  const diffDays = Math.ceil(
+    (target.setHours(0, 0, 0, 0) - now.setHours(0, 0, 0, 0)) / 86400000
+  );
+  if (diffDays < 0) return null;
+  if (diffDays === 0) return "Today!";
+  if (diffDays === 1) return "1 Day to Go";
+  return `${diffDays} Days to Go`;
+}
+
+function CornerArtwork({
+  frameStyle,
+  accentColor,
+  position,
+}: {
+  frameStyle: FrameStyle;
+  accentColor: string;
+  position: "tl" | "tr" | "bl" | "br";
+}) {
+  const rotate =
+    position === "tl"
+      ? "rotate(0)"
+      : position === "tr"
+      ? "scale(-1, 1)"
+      : position === "bl"
+      ? "scale(1, -1)"
+      : "scale(-1, -1)";
+
+  const posClass =
+    position === "tl"
+      ? "top-2 left-2"
+      : position === "tr"
+      ? "top-2 right-2"
+      : position === "bl"
+      ? "bottom-2 left-2"
+      : "bottom-2 right-2";
+
+  if (frameStyle === "MINIMAL_GOLD") {
+    return (
+      <span
+        className={`absolute ${posClass} w-6 h-6 pointer-events-none`}
+        style={{
+          borderTop: position.startsWith("t") ? `2px solid ${accentColor}` : undefined,
+          borderBottom: position.startsWith("b") ? `2px solid ${accentColor}` : undefined,
+          borderLeft: position.endsWith("l") ? `2px solid ${accentColor}` : undefined,
+          borderRight: position.endsWith("r") ? `2px solid ${accentColor}` : undefined,
+        }}
+      />
+    );
+  }
+
+  return (
+    <svg
+      viewBox="0 0 64 64"
+      className={`absolute ${posClass} w-12 h-12 pointer-events-none opacity-85`}
+      style={{ transform: rotate }}
+      fill="none"
+      aria-hidden="true"
+    >
+      {frameStyle === "FLORAL_ARCH" && (
+        <>
+          <path
+            d="M6 52 C6 24, 24 6, 52 6"
+            stroke={accentColor}
+            strokeWidth="1.5"
+          />
+          <circle cx="18" cy="18" r="6" fill={`${accentColor}33`} stroke={accentColor} strokeWidth="1.2" />
+          <circle cx="30" cy="12" r="4" fill="#f43f5e44" stroke={accentColor} strokeWidth="1" />
+          <circle cx="12" cy="30" r="4" fill="#f43f5e44" stroke={accentColor} strokeWidth="1" />
+          <path d="M18 18 L24 24" stroke={accentColor} strokeWidth="1.2" />
+        </>
+      )}
+      {frameStyle === "ROYAL_FILIGREE" && (
+        <>
+          <path
+            d="M4 44 V10 C4 6 6 4 10 4 H44"
+            stroke={accentColor}
+            strokeWidth="2"
+          />
+          <path
+            d="M10 34 V14 C10 11 11 10 14 10 H34"
+            stroke={accentColor}
+            strokeWidth="1"
+            strokeDasharray="3 2"
+          />
+          <path
+            d="M14 14 C22 14 26 20 18 24 C20 18 16 20 14 14 Z"
+            fill={accentColor}
+          />
+        </>
+      )}
+      {frameStyle === "FESTIVE_SPARKLE" && (
+        <>
+          <path
+            d="M18 6 L20 14 L28 16 L20 18 L18 26 L16 18 L8 16 L16 14 Z"
+            fill={accentColor}
+          />
+          <circle cx="36" cy="12" r="2.5" fill={accentColor} />
+          <circle cx="12" cy="36" r="2.5" fill={accentColor} />
+        </>
+      )}
+    </svg>
+  );
+}
+
 function LuxuryVectorIllustration({
   type,
   accentColor,
+  secondaryColor,
 }: {
   type: Exclude<IllustrationType, "AUTO" | "NONE">;
   accentColor: string;
+  secondaryColor: string;
 }) {
   if (type === "KANDYAN_COUPLE") {
     return (
       <svg
-        viewBox="0 0 160 160"
-        className="w-28 h-28 mx-auto"
+        viewBox="0 0 180 180"
+        className="w-36 h-36 mx-auto"
         fill="none"
         aria-hidden="true"
       >
         <circle
-          cx="80"
-          cy="80"
-          r="64"
+          cx="90"
+          cy="90"
+          r="76"
           stroke={accentColor}
-          strokeWidth="1.5"
+          strokeWidth="1.2"
           strokeDasharray="4 4"
         />
+        <circle cx="90" cy="90" r="66" stroke={`${accentColor}55`} strokeWidth="1" />
+        {/* Traditional Lotus Halo */}
         <path
-          d="M80 28 C92 44, 108 56, 80 76 C52 56, 68 44, 80 28 Z"
+          d="M90 24 C106 42, 122 58, 90 80 C58 58, 74 42, 90 24 Z"
           stroke={accentColor}
           strokeWidth="2"
-          fill={`${accentColor}22`}
+          fill={`${accentColor}26`}
         />
-        <circle cx="62" cy="86" r="10" stroke={accentColor} strokeWidth="2" />
-        <circle cx="98" cy="86" r="10" stroke={accentColor} strokeWidth="2" />
         <path
-          d="M44 128 C46 108, 76 108, 78 128 M82 128 C84 108, 114 108, 116 128"
+          d="M62 46 C76 54, 84 68, 76 80 C62 72, 56 58, 62 46 Z"
+          fill={`${secondaryColor}33`}
           stroke={accentColor}
-          strokeWidth="2"
+          strokeWidth="1.2"
+        />
+        <path
+          d="M118 46 C104 54, 96 68, 104 80 C118 72, 124 58, 118 46 Z"
+          fill={`${secondaryColor}33`}
+          stroke={accentColor}
+          strokeWidth="1.2"
+        />
+        {/* Couple */}
+        <circle cx="70" cy="94" r="11" stroke={accentColor} strokeWidth="2" fill={`${accentColor}15`} />
+        <circle cx="110" cy="94" r="11" stroke={accentColor} strokeWidth="2" fill={`${accentColor}15`} />
+        <path
+          d="M50 142 C52 116, 86 116, 88 142 M92 142 C94 116, 128 116, 130 142"
+          stroke={accentColor}
+          strokeWidth="2.2"
           strokeLinecap="round"
         />
       </svg>
@@ -116,60 +254,58 @@ function LuxuryVectorIllustration({
   if (type === "CHAMPAGNE_TOAST") {
     return (
       <svg
-        viewBox="0 0 160 160"
-        className="w-28 h-28 mx-auto"
+        viewBox="0 0 180 180"
+        className="w-36 h-36 mx-auto"
         fill="none"
         aria-hidden="true"
       >
+        <circle cx="90" cy="90" r="74" stroke={`${accentColor}44`} strokeWidth="1.2" strokeDasharray="3 4" />
         <path
-          d="M52 44 L68 44 L64 82 C63 90 57 90 56 82 Z"
+          d="M56 50 L76 50 L71 94 C69 104 63 104 61 94 Z"
           stroke={accentColor}
-          strokeWidth="2"
-          fill={`${accentColor}20`}
-          transform="rotate(-12 60 70)"
+          strokeWidth="2.2"
+          fill={`${accentColor}28`}
+          transform="rotate(-14 66 80)"
         />
         <path
-          d="M92 44 L108 44 L104 82 C103 90 97 90 96 82 Z"
+          d="M104 50 L124 50 L119 94 C117 104 111 104 109 94 Z"
           stroke={accentColor}
-          strokeWidth="2"
-          fill={`${accentColor}20`}
-          transform="rotate(12 100 70)"
+          strokeWidth="2.2"
+          fill={`${secondaryColor}28`}
+          transform="rotate(14 114 80)"
         />
         <path
-          d="M56 88 L52 122 M42 122 L62 122 M104 88 L108 122 M98 122 L118 122"
+          d="M62 100 L56 138 M44 138 L68 138 M118 100 L124 138 M112 138 L136 138"
           stroke={accentColor}
-          strokeWidth="2"
+          strokeWidth="2.2"
           strokeLinecap="round"
         />
-        <circle cx="80" cy="30" r="3" fill={accentColor} />
-        <circle cx="68" cy="24" r="2" fill={accentColor} />
-        <circle cx="92" cy="24" r="2" fill={accentColor} />
+        {/* Confetti Stars */}
+        <path d="M90 22 L92 30 L100 32 L92 34 L90 42 L88 34 L80 32 L88 30 Z" fill={accentColor} />
+        <circle cx="72" cy="30" r="3" fill={secondaryColor} />
+        <circle cx="108" cy="30" r="3" fill={secondaryColor} />
+        <circle cx="90" cy="56" r="2.5" fill={accentColor} />
       </svg>
     );
   }
   if (type === "REUNION_CREST") {
     return (
       <svg
-        viewBox="0 0 160 160"
-        className="w-28 h-28 mx-auto"
+        viewBox="0 0 180 180"
+        className="w-36 h-36 mx-auto"
         fill="none"
         aria-hidden="true"
       >
+        <circle cx="90" cy="90" r="72" stroke={`${accentColor}55`} strokeWidth="1.2" />
         <path
-          d="M44 46 H116 V92 C116 116 80 132 80 132 C80 132 44 116 44 92 Z"
+          d="M48 48 H132 V100 C132 128 90 146 90 146 C90 146 48 128 48 100 Z"
           stroke={accentColor}
-          strokeWidth="2"
-          fill={`${accentColor}18`}
+          strokeWidth="2.2"
+          fill={`${accentColor}1a`}
         />
-        <circle
-          cx="80"
-          cy="82"
-          r="20"
-          stroke={accentColor}
-          strokeWidth="1.5"
-        />
+        <circle cx="90" cy="88" r="24" stroke={accentColor} strokeWidth="1.6" />
         <path
-          d="M80 68 L84 78 H95 L86 84 L89 94 L80 88 L71 94 L74 84 L65 78 H76 Z"
+          d="M90 70 L95 82 H108 L98 90 L102 102 L90 94 L78 102 L82 90 L72 82 H85 Z"
           fill={accentColor}
         />
       </svg>
@@ -178,29 +314,19 @@ function LuxuryVectorIllustration({
   // Default: FLORAL_RINGS
   return (
     <svg
-      viewBox="0 0 160 160"
-      className="w-28 h-28 mx-auto"
+      viewBox="0 0 180 180"
+      className="w-36 h-36 mx-auto"
       fill="none"
       aria-hidden="true"
     >
-      <circle
-        cx="66"
-        cy="84"
-        r="26"
-        stroke={accentColor}
-        strokeWidth="2.5"
-      />
-      <circle
-        cx="94"
-        cy="84"
-        r="26"
-        stroke={accentColor}
-        strokeWidth="2.5"
-      />
-      <path
-        d="M80 34 C86 42, 92 42, 98 36 C94 46, 86 50, 80 54 C74 50, 66 46, 62 36 C68 42, 74 42, 80 34 Z"
-        fill={accentColor}
-      />
+      <circle cx="90" cy="90" r="74" stroke={`${accentColor}44`} strokeWidth="1.2" strokeDasharray="4 4" />
+      <circle cx="72" cy="96" r="28" stroke={accentColor} strokeWidth="2.8" />
+      <circle cx="108" cy="96" r="28" stroke={accentColor} strokeWidth="2.8" />
+      {/* Floral Wreath */}
+      <circle cx="90" cy="46" r="10" fill={`${secondaryColor}44`} stroke={accentColor} strokeWidth="1.5" />
+      <circle cx="72" cy="54" r="7" fill={`${accentColor}33`} stroke={accentColor} strokeWidth="1.2" />
+      <circle cx="108" cy="54" r="7" fill={`${accentColor}33`} stroke={accentColor} strokeWidth="1.2" />
+      <path d="M58 64 C66 56, 76 56, 82 62 M122 64 C114 56, 104 56, 98 62" stroke={accentColor} strokeWidth="1.5" strokeLinecap="round" />
     </svg>
   );
 }
@@ -212,15 +338,27 @@ export default function DesignerInvitationCard({
   isOpened,
   onOpen,
   printMode = false,
+  watermarked = false,
 }: DesignerInvitationCardProps) {
+  const isWatermarked =
+    watermarked || event.planTier === "FREE_PREVIEW";
   const eventType: EventCategory = event.eventType ?? "WEDDING";
-  const theme = resolveThemeConfig(event.themePreset);
+  const baseTheme = resolveThemeConfig(event.themePreset);
+  const theme = applyCustomColors(
+    baseTheme,
+    event.customBgColor,
+    event.customAccentColor
+  );
+  const fontStyle: FontStyle = event.fontStyle ?? "CALLIGRAPHY";
+  const frameStyle: FrameStyle = event.frameStyle ?? "ROYAL_FILIGREE";
+
   const t = TRANSLATIONS[lang];
   const categoryHeader = CATEGORY_DEFAULTS[eventType].header[lang];
   const fallbackMsg = CATEGORY_DEFAULTS[eventType].message[lang];
   const message = event.customMessage?.[lang]?.trim() || fallbackMsg;
   const initials = getInitials(event);
   const illustration = resolveIllustration(eventType, event.illustrationType);
+  const countdown = getCountdownLabel(event.eventDate);
 
   const playerRef = useRef<AmbientAudioPlayer | null>(null);
   const [musicPlaying, setMusicPlaying] = useState(false);
@@ -247,11 +385,7 @@ export default function DesignerInvitationCard({
   }
 
   function handleOpenEnvelope() {
-    if (
-      !musicPlaying &&
-      event.musicMood &&
-      event.musicMood !== "NONE"
-    ) {
+    if (!musicPlaying && event.musicMood && event.musicMood !== "NONE") {
       if (!playerRef.current) {
         playerRef.current = new AmbientAudioPlayer();
       }
@@ -261,11 +395,20 @@ export default function DesignerInvitationCard({
     onOpen?.();
   }
 
+  const displayTitleFontClass =
+    fontStyle === "CALLIGRAPHY"
+      ? "font-[family-name:var(--font-script)] text-5xl sm:text-6xl"
+      : fontStyle === "ROYAL_SERIF"
+      ? "font-[family-name:var(--font-serif-editorial)] text-4xl sm:text-5xl font-bold tracking-wide"
+      : "font-sans text-3xl sm:text-5xl font-extrabold tracking-tight";
+
   const langFontClass =
     lang === "si"
       ? "font-[family-name:var(--font-sinhala)]"
       : lang === "ta"
       ? "font-[family-name:var(--font-tamil)]"
+      : fontStyle === "MODERN_CHIC"
+      ? "font-sans"
       : "font-[family-name:var(--font-serif-editorial)]";
 
   const formattedDate = event.eventDate
@@ -281,38 +424,69 @@ export default function DesignerInvitationCard({
     <div
       className={`relative w-full mx-auto rounded-3xl shadow-2xl overflow-hidden transition-all duration-500 ${
         printMode ? "max-w-[540px] rounded-none shadow-none" : "max-w-2xl"
-      }`}
+      } ${isWatermarked ? "select-none" : ""}`}
       style={{
         background: theme.cardBg,
         color: theme.textPrimary,
         border: `2px solid ${theme.innerBorder}`,
       }}
     >
-      {/* Ornate Inner Filigree Frame */}
+      {/* Diagonal Preview Watermark & Print Lock */}
+      {isWatermarked && (
+        <>
+          <div
+            aria-hidden="true"
+            className="absolute inset-0 z-30 pointer-events-none overflow-hidden flex flex-col justify-around items-center opacity-25 print:hidden"
+          >
+            {[-2, -1, 0, 1, 2].map((row) => (
+              <div
+                key={row}
+                className="-rotate-24 whitespace-nowrap text-[11px] sm:text-xs font-extrabold tracking-[0.26em] uppercase py-3"
+                style={{
+                  color: theme.isDark ? "#ffffff" : "#1e1b4b",
+                  textShadow: theme.isDark
+                    ? "0 1px 2px rgba(0,0,0,0.6)"
+                    : "0 1px 2px rgba(255,255,255,0.8)",
+                }}
+              >
+                EVENTFLOW PREVIEW • UNLOCK TO PRINT &amp; SHARE • EVENTFLOW PREVIEW • UNLOCK TO PRINT &amp; SHARE
+              </div>
+            ))}
+          </div>
+          <div className="hidden print:flex flex-col items-center justify-center p-12 text-center bg-white text-slate-900">
+            <p className="text-base font-bold uppercase tracking-wider">
+              EventFlow Free Preview
+            </p>
+            <p className="text-sm text-slate-600 mt-2">
+              Hard-copy printing is disabled until this invitation is unlocked.
+            </p>
+          </div>
+        </>
+      )}
+
+      {/* Subtle Silk Paper Depth Overlay */}
       <div
-        className="m-3 sm:m-4 rounded-2xl p-6 sm:p-10 relative"
+        className="absolute inset-0 pointer-events-none opacity-25"
         style={{
-          border: `1.5px solid ${theme.innerBorder}88`,
-          boxShadow: `inset 0 0 0 1px ${theme.innerBorder}33`,
+          backgroundImage:
+            "radial-gradient(circle at 50% 50%, rgba(255,255,255,0.22) 0%, transparent 70%)",
+        }}
+      />
+
+      {/* Ornate Double Metallic Foil Inner Frame */}
+      <div
+        className={`m-3 sm:m-4 rounded-2xl p-6 sm:p-9 relative z-10 ${
+          isWatermarked ? "print:hidden" : ""
+        }`}
+        style={{
+          border: `1.5px solid ${theme.innerBorder}99`,
+          boxShadow: `inset 0 0 0 4px transparent, inset 0 0 0 5px ${theme.innerBorder}33`,
         }}
       >
-        {/* Corner Decorative Flourishes */}
-        <span
-          className="absolute top-2.5 left-2.5 w-5 h-5 border-t-2 border-l-2 rounded-tl-md"
-          style={{ borderColor: theme.innerBorder }}
-        />
-        <span
-          className="absolute top-2.5 right-2.5 w-5 h-5 border-t-2 border-r-2 rounded-tr-md"
-          style={{ borderColor: theme.innerBorder }}
-        />
-        <span
-          className="absolute bottom-2.5 left-2.5 w-5 h-5 border-b-2 border-l-2 rounded-bl-md"
-          style={{ borderColor: theme.innerBorder }}
-        />
-        <span
-          className="absolute bottom-2.5 right-2.5 w-5 h-5 border-b-2 border-r-2 rounded-br-md"
-          style={{ borderColor: theme.innerBorder }}
-        />
+        <CornerArtwork frameStyle={frameStyle} accentColor={theme.innerBorder} position="tl" />
+        <CornerArtwork frameStyle={frameStyle} accentColor={theme.innerBorder} position="tr" />
+        <CornerArtwork frameStyle={frameStyle} accentColor={theme.innerBorder} position="bl" />
+        <CornerArtwork frameStyle={frameStyle} accentColor={theme.innerBorder} position="br" />
 
         {/* Floating Ambient Music Toggle */}
         {!printMode && event.musicMood && event.musicMood !== "NONE" && (
@@ -346,7 +520,7 @@ export default function DesignerInvitationCard({
               style={{
                 backgroundColor: theme.ribbonBg,
                 color: theme.ribbonText,
-                border: `1px solid ${theme.innerBorder}55`,
+                border: `1px solid ${theme.innerBorder}66`,
               }}
             >
               {t.anInvitationFor} • {guestName}
@@ -361,7 +535,7 @@ export default function DesignerInvitationCard({
 
             {eventType === "WEDDING" ? (
               <h1
-                className="text-5xl sm:text-6xl leading-tight font-[family-name:var(--font-script)]"
+                className={`leading-tight ${displayTitleFontClass}`}
                 style={{ color: theme.textPrimary }}
               >
                 {event.brideName || "Bride"}{" "}
@@ -371,7 +545,7 @@ export default function DesignerInvitationCard({
             ) : (
               <div className="space-y-2">
                 <h1
-                  className="text-4xl sm:text-5xl font-bold font-[family-name:var(--font-serif-editorial)]"
+                  className={`leading-tight ${displayTitleFontClass}`}
                   style={{ color: theme.textPrimary }}
                 >
                   {event.title}
@@ -404,7 +578,7 @@ export default function DesignerInvitationCard({
                   background: theme.sealBg,
                   border: `3px solid ${theme.sealBorder}`,
                   boxShadow:
-                    "0 12px 28px rgba(0,0,0,0.35), inset 0 2px 6px rgba(255,255,255,0.28)",
+                    "0 14px 30px rgba(0,0,0,0.38), inset 0 2px 8px rgba(255,255,255,0.3)",
                 }}
               >
                 <span
@@ -431,13 +605,13 @@ export default function DesignerInvitationCard({
           </div>
         ) : (
           /* ─── OPENED LUXURY CARD ─── */
-          <div className="py-4 text-center space-y-6">
+          <div className="py-3 text-center space-y-5">
             <div
               className="inline-block px-4 py-1 rounded-full text-[11px] font-semibold uppercase tracking-[0.22em]"
               style={{
                 backgroundColor: theme.ribbonBg,
                 color: theme.ribbonText,
-                border: `1px solid ${theme.innerBorder}55`,
+                border: `1px solid ${theme.innerBorder}66`,
               }}
             >
               {categoryHeader}
@@ -453,37 +627,51 @@ export default function DesignerInvitationCard({
               </p>
             )}
 
-            {/* Center Arched Gold Frame (Photo or Vector Illustration) */}
+            {/* Double-Rimmed Gold Arch Photo / Vector Artwork Frame */}
             {(event.coverImage || illustration !== "NONE") && (
               <div
-                className="w-44 h-52 mx-auto rounded-t-full rounded-b-xl overflow-hidden flex items-center justify-center p-2 shadow-inner"
+                className="w-44 h-52 mx-auto rounded-t-full rounded-b-xl p-1.5 shadow-lg"
                 style={{
                   border: `2px solid ${theme.innerBorder}`,
                   backgroundColor: theme.isDark
-                    ? "rgba(255,255,255,0.04)"
-                    : "rgba(255,255,255,0.55)",
+                    ? "rgba(255,255,255,0.03)"
+                    : "rgba(255,255,255,0.65)",
                 }}
               >
-                {event.coverImage ? (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img
-                    src={event.coverImage}
-                    alt={event.title}
-                    className="w-full h-full object-cover rounded-t-full rounded-b-lg"
-                  />
-                ) : (
-                  <LuxuryVectorIllustration
-                    type={illustration as Exclude<IllustrationType, "AUTO" | "NONE">}
-                    accentColor={theme.innerBorder}
-                  />
-                )}
+                <div
+                  className="w-full h-full rounded-t-full rounded-b-lg overflow-hidden flex items-center justify-center relative"
+                  style={{ border: `1px solid ${theme.innerBorder}88` }}
+                >
+                  {event.coverImage ? (
+                    <>
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src={event.coverImage}
+                        alt={event.title}
+                        className="w-full h-full object-cover"
+                      />
+                      <div className="absolute inset-0 bg-gradient-to-t from-black/25 via-transparent to-transparent pointer-events-none" />
+                    </>
+                  ) : (
+                    <LuxuryVectorIllustration
+                      type={
+                        illustration as Exclude<
+                          IllustrationType,
+                          "AUTO" | "NONE"
+                        >
+                      }
+                      accentColor={theme.innerBorder}
+                      secondaryColor={theme.themeColor}
+                    />
+                  )}
+                </div>
               </div>
             )}
 
             {/* Names / Title */}
             {eventType === "WEDDING" ? (
               <h1
-                className="text-5xl sm:text-6xl leading-tight font-[family-name:var(--font-script)]"
+                className={`leading-tight ${displayTitleFontClass}`}
                 style={{ color: theme.textPrimary }}
               >
                 {event.brideName || "Bride"}{" "}
@@ -493,7 +681,7 @@ export default function DesignerInvitationCard({
             ) : (
               <div className="space-y-1">
                 <h1
-                  className="text-3xl sm:text-5xl font-bold font-[family-name:var(--font-serif-editorial)]"
+                  className={`leading-tight ${displayTitleFontClass}`}
                   style={{ color: theme.textPrimary }}
                 >
                   {event.title}
@@ -509,6 +697,22 @@ export default function DesignerInvitationCard({
               </div>
             )}
 
+            {/* Ornamental Divider */}
+            <div className="flex items-center justify-center gap-3 py-1">
+              <span
+                className="h-px w-12"
+                style={{ backgroundColor: `${theme.innerBorder}66` }}
+              />
+              <span
+                className="w-2 h-2 rotate-45"
+                style={{ backgroundColor: theme.innerBorder }}
+              />
+              <span
+                className="h-px w-12"
+                style={{ backgroundColor: `${theme.innerBorder}66` }}
+              />
+            </div>
+
             {/* Trilingual Invitation Message */}
             <p
               className={`max-w-lg mx-auto text-base sm:text-lg leading-relaxed ${langFontClass}`}
@@ -517,9 +721,41 @@ export default function DesignerInvitationCard({
               {message}
             </p>
 
+            {/* Live Countdown & Dress Code Pills */}
+            {(countdown || event.dressCode) && (
+              <div className="flex flex-wrap items-center justify-center gap-2 pt-1">
+                {countdown && !printMode && (
+                  <span
+                    className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold print:hidden"
+                    style={{
+                      backgroundColor: theme.ribbonBg,
+                      color: theme.ribbonText,
+                      border: `1px solid ${theme.innerBorder}55`,
+                    }}
+                  >
+                    <Hourglass className="w-3 h-3" />
+                    {countdown}
+                  </span>
+                )}
+                {event.dressCode && (
+                  <span
+                    className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold"
+                    style={{
+                      backgroundColor: theme.ribbonBg,
+                      color: theme.ribbonText,
+                      border: `1px solid ${theme.innerBorder}55`,
+                    }}
+                  >
+                    <Shirt className="w-3 h-3" />
+                    Dress Code: {event.dressCode}
+                  </span>
+                )}
+              </div>
+            )}
+
             {/* Date, Time & Venue Details */}
             <div
-              className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-6 mt-6 text-sm"
+              className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-5 mt-4 text-sm"
               style={{ borderTop: `1px solid ${theme.innerBorder}55` }}
             >
               <div className="flex flex-col items-center gap-1">

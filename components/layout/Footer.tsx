@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { Zap, Mail, Globe, MessageCircle, GitBranch } from "lucide-react";
 
 const footerLinks = {
@@ -44,14 +45,14 @@ export default function Footer() {
         <div className="grid grid-cols-2 md:grid-cols-5 gap-8 mb-12">
           {/* Brand column */}
           <div className="col-span-2 md:col-span-1">
-            <a href="/" className="flex items-center gap-2 mb-4" id="footer-logo">
+            <Link href="/" className="flex items-center gap-2 mb-4" id="footer-logo">
               <span className="flex items-center justify-center w-8 h-8 rounded-lg bg-gradient-to-br from-violet-500 to-indigo-600 shadow-lg shadow-violet-500/30">
                 <Zap className="w-4 h-4 text-white" strokeWidth={2.5} />
               </span>
               <span className="text-lg font-bold text-white tracking-tight">
                 Event<span className="text-violet-400">Flow</span>
               </span>
-            </a>
+            </Link>
             <p className="text-sm text-slate-500 leading-relaxed mb-6">
               The modern platform for creating beautiful event invitations and
               managing RSVPs.
