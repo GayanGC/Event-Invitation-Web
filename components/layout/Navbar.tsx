@@ -77,7 +77,7 @@ export default function Navbar() {
                   size="sm"
                   href="/admin"
                 >
-                  Admin
+                  Admin Panel
                 </Button>
               )}
               <Button
@@ -159,8 +159,9 @@ export default function Navbar() {
                     size="md"
                     href="/admin"
                     className="w-full"
+                    onClick={() => setIsOpen(false)}
                   >
-                    Admin Portal
+                    Admin Panel
                   </Button>
                 )}
                 <Button

@@ -40,7 +40,7 @@ export default function HeroSection() {
         </div>
 
         {/* Headline */}
-        <h1 className="text-5xl sm:text-6xl lg:text-7xl font-extrabold text-white leading-[1.08] tracking-tight mb-6">
+        <h1 className="text-3xl sm:text-5xl lg:text-7xl font-extrabold text-white leading-[1.1] tracking-tight mb-5 sm:mb-6">
           Create unforgettable{" "}
           <span className="relative">
             <span className="bg-gradient-to-r from-violet-400 via-fuchsia-400 to-indigo-400 bg-clip-text text-transparent">
@@ -52,7 +52,7 @@ export default function HeroSection() {
         </h1>
 
         {/* Subtext */}
-        <p className="text-lg sm:text-xl text-slate-400 max-w-2xl mx-auto mb-10 leading-relaxed">
+        <p className="text-base sm:text-xl text-slate-400 max-w-2xl mx-auto mb-8 sm:mb-10 leading-relaxed">
           Craft luxury trilingual invitations for{" "}
           <span className="text-white font-medium">Weddings</span>,{" "}
           <span className="text-white font-medium">Parties</span>, and{" "}
@@ -62,7 +62,7 @@ export default function HeroSection() {
         </p>
 
         {/* CTA Buttons */}
-        <div className="flex flex-col sm:flex-row gap-4 justify-center items-center mb-16">
+        <div className="flex flex-col sm:flex-row gap-3 sm:gap-4 justify-center items-center mb-10 sm:mb-16">
           <Button
             id="hero-primary-cta"
             variant="primary"

@@ -76,6 +76,7 @@ export default function CustomizeEventPage({
 
   const [previewOpened, setPreviewOpened] = useState(true);
   const [previewLang, setPreviewLang] = useState<SupportedLanguage>("en");
+  const [mobileView, setMobileView] = useState<"edit" | "preview">("edit");
 
   const [form, setForm] = useState({
     eventType: "WEDDING" as EventCategory,
@@ -268,7 +269,7 @@ export default function CustomizeEventPage({
   const categoryThemes = getPresetsForCategory(form.eventType);
 
   return (
-    <div className="min-h-screen bg-slate-950 text-white py-6 px-4 sm:px-8 print:bg-white print:p-0">
+    <div className="min-h-screen bg-slate-950 text-white py-4 sm:py-6 px-3.5 sm:px-8 print:bg-white print:p-0 max-w-full">
       {/* Clean Hard-Copy Print View */}
       <div className="hidden print:flex min-h-screen w-full items-center justify-center bg-white p-4">
         <DesignerInvitationCard
@@ -312,19 +313,48 @@ export default function CustomizeEventPage({
           )}
         </div>
 
+        {/* Mobile Edit | Preview Card Segmented Toggle */}
+        <div className="xl:hidden grid grid-cols-2 gap-1.5 p-1 rounded-2xl bg-white/[0.04] border border-white/10">
+          <button
+            type="button"
+            onClick={() => setMobileView("edit")}
+            className={`min-h-[42px] rounded-xl text-xs font-semibold transition-all cursor-pointer ${
+              mobileView === "edit"
+                ? "bg-violet-600 text-white shadow-md shadow-violet-600/25"
+                : "text-slate-300 hover:text-white"
+            }`}
+          >
+            Edit Card
+          </button>
+          <button
+            type="button"
+            onClick={() => setMobileView("preview")}
+            className={`min-h-[42px] rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
+              mobileView === "preview"
+                ? "bg-violet-600 text-white shadow-md shadow-violet-600/25"
+                : "text-slate-300 hover:text-white"
+            }`}
+          >
+            <Eye className="w-3.5 h-3.5" />
+            Preview Card
+          </button>
+        </div>
+
         {/* Two-column Compact Studio */}
-        <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
+        <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start min-w-0">
           {/* Left: 4-Tab Stepper Card */}
           <form
             onSubmit={handleSave}
-            className="xl:col-span-6 rounded-2xl bg-white/[0.03] border border-white/10 overflow-hidden flex flex-col"
+            className={`${
+              mobileView === "edit" ? "flex" : "hidden xl:flex"
+            } xl:col-span-6 rounded-2xl bg-white/[0.03] border border-white/10 overflow-hidden flex-col min-w-0`}
           >
             {/* 4-Tab Header */}
             <div className="grid grid-cols-4 border-b border-white/10 bg-slate-900/60">
               {(
                 [
                   { id: "details", label: "Details", icon: Calendar },
-                  { id: "design", label: "Card Design", icon: Palette },
+                  { id: "design", label: "Design", icon: Palette },
                   { id: "wording", label: "Wording", icon: Languages },
                   { id: "extras", label: "Catering", icon: Utensils },
                 ] as const
@@ -336,7 +366,7 @@ export default function CustomizeEventPage({
                     key={tab.id}
                     type="button"
                     onClick={() => setActiveTab(tab.id)}
-                    className={`flex items-center justify-center gap-1.5 py-3.5 px-2 text-xs font-semibold border-b-2 transition-colors cursor-pointer ${
+                    className={`flex items-center justify-center gap-1 py-3 px-1.5 sm:px-3 text-[11px] sm:text-sm font-semibold border-b-2 transition-colors cursor-pointer min-w-0 ${
                       active
                         ? "border-violet-400 text-white bg-violet-500/10"
                         : "border-transparent text-slate-400 hover:text-white hover:bg-white/5"
@@ -1064,32 +1094,38 @@ export default function CustomizeEventPage({
             </div>
 
             {/* Sticky Bottom Save & Print Action Bar */}
-            <div className="sticky bottom-0 z-20 px-5 py-3.5 bg-slate-900/95 backdrop-blur-md border-t border-white/10 flex items-center justify-between gap-3">
+            <div className="sticky bottom-0 z-20 px-3.5 sm:px-5 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] bg-slate-900/95 backdrop-blur-md border-t border-white/10 flex items-center justify-between gap-2.5">
               <button
                 type="button"
                 onClick={() => window.print()}
-                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-semibold text-white cursor-pointer"
+                className="inline-flex items-center justify-center gap-1.5 min-h-[42px] px-3.5 sm:px-4 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-semibold text-white cursor-pointer"
               >
-                <Printer className="w-4 h-4" />
-                Print Hard-Copy
+                <Printer className="w-4 h-4 shrink-0" />
+                <span className="sm:hidden">Print</span>
+                <span className="hidden sm:inline">Print Hard-Copy</span>
               </button>
               <button
                 type="submit"
                 disabled={saving}
-                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-gradient-to-r from-violet-600 to-indigo-600 hover:from-violet-500 hover:to-indigo-500 text-white text-xs sm:text-sm font-semibold cursor-pointer disabled:opacity-60"
+                className="inline-flex items-center justify-center gap-1.5 min-h-[42px] px-4 sm:px-5 py-2 rounded-xl bg-gradient-to-r from-violet-600 to-indigo-600 hover:from-violet-500 hover:to-indigo-500 text-white text-xs sm:text-sm font-semibold cursor-pointer disabled:opacity-60"
               >
                 {saving ? (
-                  <Loader2 className="w-4 h-4 animate-spin" />
+                  <Loader2 className="w-4 h-4 animate-spin shrink-0" />
                 ) : (
-                  <Save className="w-4 h-4" />
+                  <Save className="w-4 h-4 shrink-0" />
                 )}
-                Save Customization
+                <span className="sm:hidden">Save</span>
+                <span className="hidden sm:inline">Save Customization</span>
               </button>
             </div>
           </form>
 
           {/* Right: Live Boutique Card Preview */}
-          <div className="xl:col-span-6 xl:sticky xl:top-6 space-y-3">
+          <div
+            className={`${
+              mobileView === "preview" ? "block" : "hidden xl:block"
+            } xl:col-span-6 xl:sticky xl:top-6 space-y-3 min-w-0`}
+          >
             <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl bg-white/[0.03] border border-white/10 p-3">
               <div className="flex items-center gap-1.5">
                 <button

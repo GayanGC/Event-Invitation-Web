@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import {
   Inter,
   Great_Vibes,
@@ -42,6 +42,11 @@ const notoTamil = Noto_Serif_Tamil({
   display: "swap",
   variable: "--font-tamil",
 });
+
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+};
 
 export const metadata: Metadata = {
   title: "EventFlow — Beautiful Digital Event Invitations",

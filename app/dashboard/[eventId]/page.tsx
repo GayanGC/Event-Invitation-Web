@@ -243,6 +243,18 @@ export default function EventDashboardPage({
     }
   }
 
+  function getPublicWhatsAppShareUrl() {
+    const inviteUrl = `${getBaseAppUrl()}/invite/event/${eventId}`;
+    const label =
+      (event?.eventType ?? "WEDDING") === "WEDDING"
+        ? `${event?.brideName} & ${event?.groomName}'s Wedding`
+        : event?.title || "our event";
+    const text = encodeURIComponent(
+      `You are warmly invited to ${label}! View the invitation & RSVP here: ${inviteUrl}`
+    );
+    return `https://wa.me/?text=${text}`;
+  }
+
   function copyPublicInviteLink() {
     const url = `${getBaseAppUrl()}/invite/event/${eventId}`;
     navigator.clipboard.writeText(url);
@@ -402,21 +414,21 @@ export default function EventDashboardPage({
   const currency = event.pricing?.currency ?? "LKR";
 
   return (
-    <div className="max-w-7xl mx-auto space-y-8">
+    <div className="max-w-7xl mx-auto space-y-6 sm:space-y-8 min-w-0 max-w-full">
       {/* Top Bar */}
-      <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
-        <div>
+      <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 min-w-0">
+        <div className="min-w-0">
           <Link
             href="/dashboard"
             className="inline-flex items-center gap-1.5 text-xs text-slate-400 hover:text-white mb-2"
           >
             <ArrowLeft className="w-3.5 h-3.5" /> Back to My Events
           </Link>
-          <div className="flex flex-wrap items-center gap-2.5">
-            <h1 className="text-2xl sm:text-3xl font-extrabold text-white">
+          <div className="flex flex-wrap items-center gap-2">
+            <h1 className="text-xl sm:text-3xl font-extrabold text-white break-words">
               {event.title}
             </h1>
-            <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-violet-500/20 text-violet-200 border border-violet-500/30">
+            <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-violet-500/20 text-violet-200 border border-violet-500/30 shrink-0">
               {(event.eventType ?? "WEDDING") === "WEDDING"
                 ? "Wedding"
                 : event.eventType === "PARTY"
@@ -424,7 +436,7 @@ export default function EventDashboardPage({
                 : "Get-Together"}
             </span>
           </div>
-          <p className="text-sm text-slate-400 mt-1">
+          <p className="text-xs sm:text-sm text-slate-400 mt-1 break-words">
             {(event.eventType ?? "WEDDING") === "WEDDING"
               ? `${event.brideName} & ${event.groomName}`
               : event.hostName
@@ -435,51 +447,60 @@ export default function EventDashboardPage({
           </p>
         </div>
 
-        <div className="flex flex-wrap gap-2.5">
+        <div className="grid grid-cols-2 sm:flex sm:flex-wrap gap-2 w-full lg:w-auto">
           {(event.planTier ?? "FREE_PREVIEW") === "FREE_PREVIEW" ? (
             <button
               type="button"
               onClick={() => setCheckoutOpen(true)}
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-slate-950 text-sm font-bold cursor-pointer shadow-lg shadow-amber-500/20"
+              className="col-span-2 sm:col-span-1 inline-flex items-center justify-center gap-2 min-h-[42px] px-3.5 py-2 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-slate-950 text-xs sm:text-sm font-bold cursor-pointer shadow-lg shadow-amber-500/20"
             >
-              <Lock className="w-4 h-4" />
-              Unlock Package to Print &amp; Share
+              <Lock className="w-4 h-4 shrink-0" />
+              <span>Unlock Package</span>
             </button>
           ) : (
             <>
-              <Link
-                href={`/invite/event/${eventId}`}
+              <a
+                href={getPublicWhatsAppShareUrl()}
                 target="_blank"
-                className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-emerald-600/20 hover:bg-emerald-600/30 border border-emerald-500/30 text-sm font-medium text-emerald-200"
+                rel="noreferrer"
+                className="col-span-2 sm:col-span-1 inline-flex items-center justify-center gap-2 min-h-[42px] px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-semibold shadow-lg shadow-emerald-600/20 transition-colors"
               >
-                <ExternalLink className="w-4 h-4" />
-                Open Clean Invite
-              </Link>
+                <MessageCircle className="w-4 h-4 shrink-0" />
+                <span>Share on WhatsApp</span>
+              </a>
               <button
                 type="button"
                 onClick={copyPublicInviteLink}
-                className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-sm font-medium text-white cursor-pointer"
+                className="inline-flex items-center justify-center gap-1.5 min-h-[42px] px-3 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs sm:text-sm font-medium text-white cursor-pointer"
               >
                 {copiedPublicLink ? (
                   <>
-                    <Check className="w-4 h-4 text-emerald-400" />
-                    Copied Public Link
+                    <Check className="w-4 h-4 text-emerald-400 shrink-0" />
+                    <span>Copied Link</span>
                   </>
                 ) : (
                   <>
-                    <Copy className="w-4 h-4" />
-                    Copy Public Link
+                    <Copy className="w-4 h-4 shrink-0" />
+                    <span>Copy Public Link</span>
                   </>
                 )}
               </button>
+              <Link
+                href={`/invite/event/${eventId}`}
+                target="_blank"
+                className="inline-flex items-center justify-center gap-1.5 min-h-[42px] px-3 py-2 rounded-xl bg-emerald-600/20 hover:bg-emerald-600/30 border border-emerald-500/30 text-xs sm:text-sm font-medium text-emerald-200"
+              >
+                <ExternalLink className="w-4 h-4 shrink-0" />
+                <span>Open Invite</span>
+              </Link>
             </>
           )}
           <Link
             href={`/customize/${eventId}`}
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-sm font-medium text-white"
+            className="inline-flex items-center justify-center gap-1.5 min-h-[42px] px-3 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs sm:text-sm font-medium text-white"
           >
-            <Sliders className="w-4 h-4" />
-            Customize Invite
+            <Sliders className="w-4 h-4 shrink-0" />
+            <span>Customize</span>
           </Link>
           {(event.planTier ?? "FREE_PREVIEW") === "CARD_AND_DASHBOARD" && (
             <>
@@ -487,18 +508,18 @@ export default function EventDashboardPage({
                 type="button"
                 onClick={handleSendReminders}
                 disabled={reminding}
-                className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-sm font-medium text-white cursor-pointer disabled:opacity-60"
+                className="inline-flex items-center justify-center gap-1.5 min-h-[42px] px-3 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs sm:text-sm font-medium text-white cursor-pointer disabled:opacity-60"
               >
-                <Mail className="w-4 h-4" />
-                {reminding ? "Sending..." : "Send Reminders"}
+                <Mail className="w-4 h-4 shrink-0" />
+                <span>{reminding ? "Sending..." : "Reminders"}</span>
               </button>
               <button
                 type="button"
                 onClick={() => setShowAddGuest(true)}
-                className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-violet-600 hover:bg-violet-500 text-sm font-semibold text-white cursor-pointer"
+                className="inline-flex items-center justify-center gap-1.5 min-h-[42px] px-3.5 py-2 rounded-xl bg-violet-600 hover:bg-violet-500 text-xs sm:text-sm font-semibold text-white cursor-pointer"
               >
-                <UserPlus className="w-4 h-4" />
-                Add Guest
+                <UserPlus className="w-4 h-4 shrink-0" />
+                <span>Add Guest</span>
               </button>
             </>
           )}
@@ -574,61 +595,63 @@ export default function EventDashboardPage({
       )}
 
       {/* Kids Plate Discount & Bar Planner KPI Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="rounded-2xl bg-white/[0.03] border border-white/10 p-5">
-          <div className="flex items-center justify-between text-slate-400 text-xs uppercase font-medium">
-            <span>Confirmed Headcount</span>
-            <QrCode className="w-4 h-4 text-violet-400" />
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 min-w-0">
+        <div className="min-w-0 rounded-2xl bg-white/[0.03] border border-white/10 p-3.5 sm:p-5">
+          <div className="flex items-center justify-between gap-1 text-slate-400 text-[11px] sm:text-xs uppercase font-medium">
+            <span className="truncate">Confirmed</span>
+            <QrCode className="w-4 h-4 text-violet-400 shrink-0" />
           </div>
-          <p className="text-2xl font-bold text-white mt-2">
+          <p className="text-lg sm:text-2xl font-bold text-white mt-1.5 sm:mt-2">
             {metrics.confirmedAdults + metrics.confirmedKids} /{" "}
-            <span className="text-base text-slate-400">
+            <span className="text-sm sm:text-base text-slate-400">
               {metrics.totalAllocatedSeats}
             </span>
           </p>
-          <p className="text-xs text-slate-400 mt-1">
-            {metrics.checkedInCount} checked in via QR
+          <p className="text-[11px] sm:text-xs text-slate-400 mt-1">
+            {metrics.checkedInCount} checked in
           </p>
         </div>
 
-        <div className="rounded-2xl bg-white/[0.03] border border-white/10 p-5">
-          <div className="flex items-center justify-between text-slate-400 text-xs uppercase font-medium">
-            <span>Kids Plate Discount</span>
-            <Baby className="w-4 h-4 text-pink-400" />
+        <div className="min-w-0 rounded-2xl bg-white/[0.03] border border-white/10 p-3.5 sm:p-5">
+          <div className="flex items-center justify-between gap-1 text-slate-400 text-[11px] sm:text-xs uppercase font-medium">
+            <span className="truncate">Kids Discount</span>
+            <Baby className="w-4 h-4 text-pink-400 shrink-0" />
           </div>
-          <p className="text-2xl font-bold text-pink-300 mt-2">
-            {metrics.confirmedKids} Kids ({event.pricing.kidsPlateDiscountPercent}% off)
+          <p className="text-lg sm:text-2xl font-bold text-pink-300 mt-1.5 sm:mt-2">
+            {metrics.confirmedKids} Kids{" "}
+            <span className="text-xs sm:text-sm font-semibold">
+              ({event.pricing.kidsPlateDiscountPercent}% off)
+            </span>
           </p>
-          <p className="text-xs text-emerald-400 mt-1">
+          <p className="text-[11px] sm:text-xs text-emerald-400 mt-1 truncate">
             Saves {currency} {metrics.kidsSavings.toLocaleString()}
           </p>
         </div>
 
-        <div className="rounded-2xl bg-white/[0.03] border border-white/10 p-5">
-          <div className="flex items-center justify-between text-slate-400 text-xs uppercase font-medium">
-            <span>Est. Catering Total</span>
-            <span className="text-violet-300 font-semibold">{currency}</span>
+        <div className="min-w-0 rounded-2xl bg-white/[0.03] border border-white/10 p-3.5 sm:p-5">
+          <div className="flex items-center justify-between gap-1 text-slate-400 text-[11px] sm:text-xs uppercase font-medium">
+            <span className="truncate">Est. Catering</span>
+            <span className="text-violet-300 font-semibold shrink-0">{currency}</span>
           </div>
-          <p className="text-2xl font-bold text-white mt-2">
+          <p className="text-lg sm:text-2xl font-bold text-white mt-1.5 sm:mt-2 truncate">
             {currency} {metrics.totalCateringCost.toLocaleString()}
           </p>
-          <p className="text-xs text-slate-400 mt-1">
-            Adult: {currency} {event.pricing.adultPlatePrice.toLocaleString()} | Kid:{" "}
-            {currency} {metrics.kidsPlatePrice.toLocaleString()}
+          <p className="text-[11px] sm:text-xs text-slate-400 mt-1 truncate">
+            A: {event.pricing.adultPlatePrice.toLocaleString()} | K:{" "}
+            {metrics.kidsPlatePrice.toLocaleString()}
           </p>
         </div>
 
-        <div className="rounded-2xl bg-white/[0.03] border border-white/10 p-5">
-          <div className="flex items-center justify-between text-slate-400 text-xs uppercase font-medium">
-            <span>Bar Planner Headcount</span>
-            <Wine className="w-4 h-4 text-amber-400" />
+        <div className="min-w-0 rounded-2xl bg-white/[0.03] border border-white/10 p-3.5 sm:p-5">
+          <div className="flex items-center justify-between gap-1 text-slate-400 text-[11px] sm:text-xs uppercase font-medium">
+            <span className="truncate">Bar Planner</span>
+            <Wine className="w-4 h-4 text-amber-400 shrink-0" />
           </div>
-          <p className="text-2xl font-bold text-amber-300 mt-2">
+          <p className="text-lg sm:text-2xl font-bold text-amber-300 mt-1.5 sm:mt-2">
             {metrics.alcoholDrinkers} Drinkers
           </p>
-          <p className="text-xs text-slate-400 mt-1">
-            {metrics.nonAlcoholicGuests} Non-Alcoholic / Soft • ~
-            {metrics.projectedTotalDrinks} drinks ({event.barPlanner.openBarHours}h)
+          <p className="text-[11px] sm:text-xs text-slate-400 mt-1 truncate">
+            {metrics.nonAlcoholicGuests} Soft • ~{metrics.projectedTotalDrinks} drinks
           </p>
         </div>
       </div>
@@ -650,26 +673,26 @@ export default function EventDashboardPage({
         ]}
       />
 
-      {/* Guest List & QR Check-in Table */}
-      <div className="rounded-2xl bg-white/[0.03] border border-white/10 p-6 space-y-4">
+      {/* Guest List & QR Check-in */}
+      <div className="rounded-2xl bg-white/[0.03] border border-white/10 p-4 sm:p-6 space-y-4 min-w-0 max-w-full">
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-          <h2 className="text-lg font-bold text-white">
+          <h2 className="text-base sm:text-lg font-bold text-white">
             Guest Invites &amp; QR Check-in ({guests.length})
           </h2>
-          <div className="flex flex-wrap items-center gap-3">
-            <div className="relative">
+          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
+            <div className="relative flex-1 sm:flex-initial">
               <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
               <input
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder="Search guests..."
-                className="pl-9 pr-3 py-2 rounded-xl bg-white/5 border border-white/10 text-sm text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-violet-500"
+                className="w-full sm:w-56 pl-9 pr-3 py-2 min-h-[42px] rounded-xl bg-white/5 border border-white/10 text-base sm:text-sm text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-violet-500"
               />
             </div>
             <button
               type="button"
               onClick={exportCsv}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-medium text-slate-200 cursor-pointer"
+              className="inline-flex items-center justify-center gap-1.5 min-h-[42px] px-3.5 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-medium text-slate-200 cursor-pointer shrink-0"
             >
               <Download className="w-3.5 h-3.5" />
               Export CSV
@@ -677,7 +700,109 @@ export default function EventDashboardPage({
           </div>
         </div>
 
-        <div className="overflow-x-auto">
+        {/* Mobile Guest Cards (< md) */}
+        <div className="md:hidden grid grid-cols-1 gap-3">
+          {filteredGuests.length === 0 ? (
+            <div className="py-8 text-center text-sm text-slate-500">
+              No guests yet. Click &ldquo;Add Guest&rdquo; to generate a unique invite link.
+            </div>
+          ) : (
+            filteredGuests.map((g) => {
+              const confirmedTotal = g.adultsCount + g.kidsCount;
+              const maxG = g.maxGuests ?? 2;
+              return (
+                <div
+                  key={g._id}
+                  className={`rounded-xl border p-3.5 space-y-3 min-w-0 ${
+                    g.token === checkinTokenParam
+                      ? "bg-violet-500/15 border-violet-500/40"
+                      : "bg-white/[0.02] border-white/10"
+                  }`}
+                >
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="min-w-0">
+                      <p className="font-semibold text-white text-sm truncate">
+                        {g.guestName}
+                      </p>
+                      <p className="text-xs text-slate-400 truncate">
+                        {g.email || g.phone || "No contact"}
+                      </p>
+                    </div>
+                    <span
+                      className={`shrink-0 px-2.5 py-0.5 rounded-full text-[11px] font-semibold uppercase ${
+                        g.rsvpStatus === "accepted"
+                          ? "bg-emerald-500/15 text-emerald-300"
+                          : g.rsvpStatus === "declined"
+                          ? "bg-red-500/15 text-red-300"
+                          : "bg-amber-500/15 text-amber-300"
+                      }`}
+                    >
+                      {g.rsvpStatus}
+                    </span>
+                  </div>
+
+                  <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-300 bg-white/[0.02] rounded-lg px-3 py-2 border border-white/5">
+                    <span className="uppercase">
+                      {g.side} • {g.preferredLanguage} • {g.inviteTier ?? "COUPLE"}
+                    </span>
+                    <span>
+                      <strong className="text-white">
+                        {g.rsvpStatus === "pending" ? "—" : confirmedTotal}
+                      </strong>{" "}
+                      / {maxG} ({g.adultsCount}A / {g.kidsCount}K)
+                    </span>
+                  </div>
+
+                  <div className="space-y-2">
+                    <a
+                      href={getWhatsAppShareUrl(g)}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="w-full inline-flex items-center justify-center gap-2 min-h-[42px] px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-xs font-semibold text-white transition-colors"
+                    >
+                      <MessageCircle className="w-4 h-4 shrink-0" />
+                      <span>Send on WhatsApp</span>
+                    </a>
+                    <div className="grid grid-cols-2 gap-2">
+                      <button
+                        type="button"
+                        onClick={() => copyInviteLink(g.token)}
+                        className="inline-flex items-center justify-center gap-1.5 min-h-[42px] px-3 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-medium text-slate-200 cursor-pointer"
+                      >
+                        {copiedToken === g.token ? (
+                          <>
+                            <Check className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
+                            <span>Copied</span>
+                          </>
+                        ) : (
+                          <>
+                            <Copy className="w-3.5 h-3.5 shrink-0" />
+                            <span>Copy Link</span>
+                          </>
+                        )}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => toggleCheckIn(g.token, g.checkedIn)}
+                        className={`inline-flex items-center justify-center gap-1.5 min-h-[42px] px-3 py-2 rounded-xl text-xs font-medium cursor-pointer transition-colors ${
+                          g.checkedIn
+                            ? "bg-emerald-500/20 text-emerald-300 border border-emerald-500/30"
+                            : "bg-white/5 text-slate-300 hover:bg-white/10 border border-white/10"
+                        }`}
+                      >
+                        <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
+                        <span>{g.checkedIn ? "Checked In" : "Check In"}</span>
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              );
+            })
+          )}
+        </div>
+
+        {/* Desktop Guest Table (md+) */}
+        <div className="hidden md:block overflow-x-auto">
           <table className="w-full text-left text-sm">
             <thead>
               <tr className="border-b border-white/10 text-xs uppercase text-slate-400">
@@ -873,8 +998,8 @@ export default function EventDashboardPage({
 
       {/* Add Guest Modal */}
       {showAddGuest && (
-        <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="w-full max-w-md rounded-2xl bg-slate-900 border border-white/10 p-6 shadow-2xl">
+        <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
+          <div className="w-[calc(100vw-1.5rem)] max-w-lg max-h-[90dvh] overflow-y-auto rounded-2xl bg-slate-900 border border-white/10 p-4 sm:p-6 shadow-2xl">
             <h2 className="text-lg font-bold text-white mb-4">
               Add Guest Invitation
             </h2>
@@ -890,11 +1015,11 @@ export default function EventDashboardPage({
                     setGuestForm({ ...guestForm, guestName: e.target.value })
                   }
                   placeholder="Mr. & Mrs. Silva"
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-white/5 border border-white/10 text-white text-sm"
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-white/5 border border-white/10 text-white text-base sm:text-sm"
                 />
               </div>
 
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <label className="block text-xs font-medium text-slate-300 mb-1">
                     Email (optional)
@@ -906,7 +1031,7 @@ export default function EventDashboardPage({
                       setGuestForm({ ...guestForm, email: e.target.value })
                     }
                     placeholder="guest@example.com"
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-white/5 border border-white/10 text-white text-sm"
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-white/5 border border-white/10 text-white text-base sm:text-sm"
                   />
                 </div>
                 <div>
@@ -919,12 +1044,12 @@ export default function EventDashboardPage({
                       setGuestForm({ ...guestForm, phone: e.target.value })
                     }
                     placeholder="94771234567"
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-white/5 border border-white/10 text-white text-sm"
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-white/5 border border-white/10 text-white text-base sm:text-sm"
                   />
                 </div>
               </div>
 
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <label className="block text-xs font-medium text-slate-300 mb-1">
                     Party Type
@@ -943,7 +1068,7 @@ export default function EventDashboardPage({
                         maxGuests: defaults[tier],
                       });
                     }}
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-slate-800 border border-white/10 text-white text-sm"
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-slate-800 border border-white/10 text-white text-base sm:text-sm"
                   >
                     <option value="SINGLE">SINGLE (1)</option>
                     <option value="COUPLE">COUPLE (2)</option>
@@ -965,12 +1090,12 @@ export default function EventDashboardPage({
                         maxGuests: Number(e.target.value),
                       })
                     }
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-white/5 border border-white/10 text-white text-sm"
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-white/5 border border-white/10 text-white text-base sm:text-sm"
                   />
                 </div>
               </div>
 
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <label className="block text-xs font-medium text-slate-300 mb-1">
                     Side
@@ -983,7 +1108,7 @@ export default function EventDashboardPage({
                         side: e.target.value as "bride" | "groom" | "both",
                       })
                     }
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-slate-800 border border-white/10 text-white text-sm"
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-slate-800 border border-white/10 text-white text-base sm:text-sm"
                   >
                     <option value="bride">Bride</option>
                     <option value="groom">Groom</option>
@@ -1005,7 +1130,7 @@ export default function EventDashboardPage({
                           | "ta",
                       })
                     }
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-slate-800 border border-white/10 text-white text-sm"
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-slate-800 border border-white/10 text-white text-base sm:text-sm"
                   >
                     <option value="en">English (EN)</option>
                     <option value="si">Sinhala (සිංහල)</option>

@@ -59,6 +59,7 @@ export default function PublicCreateCardPage() {
   const [musicMood, setMusicMood] = useState<MusicMood>("ROMANTIC_PIANO");
   const [lang, setLang] = useState<SupportedLanguage>("en");
   const [previewOpened, setPreviewOpened] = useState(true);
+  const [mobileView, setMobileView] = useState<"edit" | "preview">("edit");
 
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
@@ -200,25 +201,25 @@ export default function PublicCreateCardPage() {
   }
 
   return (
-    <div className="min-h-screen bg-slate-950 text-white pt-20 pb-16">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
+    <div className="min-h-screen bg-slate-950 text-white pt-16 sm:pt-20 pb-16 max-w-full">
+      <div className="max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8 space-y-5 sm:space-y-8">
         {/* Top Banner */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-white/10 pb-6">
-          <div>
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-violet-500/15 border border-violet-500/30 text-violet-300 text-xs font-semibold mb-2">
-              <Sparkles className="w-3.5 h-3.5" />
-              Free Live Card Studio — No Sign-Up Required to Design
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-white/10 pb-4 sm:pb-6">
+          <div className="min-w-0">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-violet-500/15 border border-violet-500/30 text-violet-300 text-[11px] sm:text-xs font-semibold mb-2">
+              <Sparkles className="w-3.5 h-3.5 shrink-0" />
+              <span className="truncate">Free Live Card Studio — No Sign-Up Required</span>
             </div>
-            <h1 className="text-2xl sm:text-3xl font-bold tracking-tight">
+            <h1 className="text-xl sm:text-3xl font-bold tracking-tight">
               Design Your Luxury Invitation in 60 Seconds
             </h1>
-            <p className="text-sm text-slate-400 mt-1">
+            <p className="text-xs sm:text-sm text-slate-400 mt-1">
               Pick a curated template, customize your details, and preview your card live before unlocking.
             </p>
           </div>
           <Link
             href="/"
-            className="text-xs text-slate-400 hover:text-white underline self-start sm:self-center"
+            className="text-xs text-slate-400 hover:text-white underline self-start sm:self-center shrink-0"
           >
             Back to Home
           </Link>
@@ -230,9 +231,40 @@ export default function PublicCreateCardPage() {
           </div>
         )}
 
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+        {/* Mobile Edit | Preview Card Segmented Toggle */}
+        <div className="lg:hidden grid grid-cols-2 gap-1.5 p-1 rounded-2xl bg-white/[0.04] border border-white/10">
+          <button
+            type="button"
+            onClick={() => setMobileView("edit")}
+            className={`min-h-[42px] rounded-xl text-xs font-semibold transition-all cursor-pointer ${
+              mobileView === "edit"
+                ? "bg-violet-600 text-white shadow-md shadow-violet-600/25"
+                : "text-slate-300 hover:text-white"
+            }`}
+          >
+            Edit Details
+          </button>
+          <button
+            type="button"
+            onClick={() => setMobileView("preview")}
+            className={`min-h-[42px] rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
+              mobileView === "preview"
+                ? "bg-violet-600 text-white shadow-md shadow-violet-600/25"
+                : "text-slate-300 hover:text-white"
+            }`}
+          >
+            <Eye className="w-3.5 h-3.5" />
+            Preview Card
+          </button>
+        </div>
+
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 items-start min-w-0">
           {/* Left Form & Template Gallery */}
-          <div className="lg:col-span-6 space-y-6 rounded-3xl bg-white/[0.03] border border-white/10 p-5 sm:p-7">
+          <div
+            className={`${
+              mobileView === "edit" ? "block" : "hidden lg:block"
+            } lg:col-span-6 space-y-6 rounded-3xl bg-white/[0.03] border border-white/10 p-4 sm:p-7 min-w-0`}
+          >
             {/* Category Tabs */}
             <div className="space-y-2">
               <label className="text-xs font-semibold uppercase tracking-wider text-slate-300">
@@ -416,7 +448,11 @@ export default function PublicCreateCardPage() {
           </div>
 
           {/* Right Live Watermarked Card Preview */}
-          <div className="lg:col-span-6 lg:sticky lg:top-24 space-y-4">
+          <div
+            className={`${
+              mobileView === "preview" ? "block" : "hidden lg:block"
+            } lg:col-span-6 lg:sticky lg:top-24 space-y-4 min-w-0`}
+          >
             <div className="flex flex-wrap items-center justify-between gap-2 px-1">
               <div className="flex items-center gap-2">
                 <Eye className="w-4 h-4 text-violet-400" />
@@ -484,8 +520,8 @@ export default function PublicCreateCardPage() {
 
       {/* Inline Sign-Up / Login Modal */}
       {authModalOpen && (
-        <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="relative w-full max-w-md rounded-3xl bg-slate-900 border border-white/15 p-6 sm:p-8 shadow-2xl space-y-5">
+        <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
+          <div className="relative w-[calc(100vw-1.5rem)] max-w-lg max-h-[90dvh] overflow-y-auto rounded-3xl bg-slate-900 border border-white/15 p-4 sm:p-6 shadow-2xl space-y-5">
             <button
               type="button"
               onClick={() => setAuthModalOpen(false)}

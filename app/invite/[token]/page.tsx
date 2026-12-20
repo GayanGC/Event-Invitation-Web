@@ -240,19 +240,19 @@ export default function GuestInvitePage({
   return (
     <div className="min-h-screen bg-slate-950 text-white pb-20">
       {/* Top Language Switcher */}
-      <div className="sticky top-0 z-30 bg-slate-950/85 backdrop-blur-md border-b border-white/10 px-4 py-3 print:hidden">
-        <div className="max-w-3xl mx-auto flex items-center justify-between">
-          <div className="flex items-center gap-2 text-xs text-slate-400">
-            <Globe className="w-4 h-4 text-violet-400" />
-            <span>{event.title}</span>
+      <div className="sticky top-0 z-30 bg-slate-950/85 backdrop-blur-md border-b border-white/10 px-3 py-2.5 sm:px-4 sm:py-3 print:hidden">
+        <div className="max-w-3xl mx-auto flex items-center justify-between gap-2 min-w-0">
+          <div className="flex items-center gap-1.5 text-xs text-slate-400 min-w-0">
+            <Globe className="w-4 h-4 text-violet-400 shrink-0" />
+            <span className="truncate">{event.title}</span>
           </div>
-          <div className="flex items-center gap-1.5">
+          <div className="flex items-center gap-1 shrink-0">
             {(["en", "si", "ta"] as SupportedLanguage[]).map((code) => (
               <button
                 key={code}
                 type="button"
                 onClick={() => setLang(code)}
-                className={`px-3 py-1 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
+                className={`px-2.5 py-1 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
                   lang === code
                     ? "bg-violet-600 text-white"
                     : "bg-white/5 text-slate-300 hover:bg-white/10"
@@ -265,7 +265,7 @@ export default function GuestInvitePage({
         </div>
       </div>
 
-      <div className="max-w-3xl mx-auto px-4 pt-10 space-y-8 print:pt-4 print:bg-white">
+      <div className="max-w-3xl mx-auto px-3 py-4 sm:px-6 sm:py-8 space-y-6 sm:space-y-8 print:pt-4 print:bg-white">
         {/* Luxury Designer Invitation Card */}
         <DesignerInvitationCard
           event={event}
@@ -331,7 +331,7 @@ export default function GuestInvitePage({
         {/* Ultra-Compact RSVP Form */}
         <form
           onSubmit={handleSubmit}
-          className="rounded-3xl bg-white/[0.03] border border-white/10 p-5 sm:p-6 space-y-4 print:hidden"
+          className="rounded-3xl bg-white/[0.03] border border-white/10 p-4 sm:p-6 space-y-4 print:hidden"
         >
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
@@ -385,7 +385,7 @@ export default function GuestInvitePage({
           {rsvpStatus === "accepted" && (
             <>
               {/* Row 1: Inline Headcount Steppers with Strict Max Cap */}
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 sm:gap-3">
                 <div className="flex items-center justify-between rounded-xl bg-white/[0.03] border border-white/10 px-3 py-2">
                   <span className="text-xs font-medium text-slate-200">
                     {t.adultsLabel}
@@ -565,7 +565,7 @@ export default function GuestInvitePage({
           <button
             type="submit"
             disabled={submitting}
-            className="w-full py-3 rounded-xl bg-gradient-to-r from-violet-600 to-pink-600 hover:from-violet-500 hover:to-pink-500 text-white font-semibold text-sm shadow-lg shadow-violet-500/25 cursor-pointer disabled:opacity-60 flex items-center justify-center gap-2"
+            className="w-full min-h-[44px] py-3 rounded-xl bg-gradient-to-r from-violet-600 to-pink-600 hover:from-violet-500 hover:to-pink-500 text-white font-semibold text-sm shadow-lg shadow-violet-500/25 cursor-pointer disabled:opacity-60 flex items-center justify-center gap-2"
           >
             {submitting && <Loader2 className="w-4 h-4 animate-spin" />}
             {submitting ? t.updatingRsvp : t.submitRsvp}

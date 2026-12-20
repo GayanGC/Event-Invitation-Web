@@ -207,7 +207,7 @@ function LuxuryVectorIllustration({
     return (
       <svg
         viewBox="0 0 180 180"
-        className="w-36 h-36 mx-auto"
+        className="w-28 sm:w-36 h-auto max-w-full mx-auto"
         fill="none"
         aria-hidden="true"
       >
@@ -255,7 +255,7 @@ function LuxuryVectorIllustration({
     return (
       <svg
         viewBox="0 0 180 180"
-        className="w-36 h-36 mx-auto"
+        className="w-28 sm:w-36 h-auto max-w-full mx-auto"
         fill="none"
         aria-hidden="true"
       >
@@ -292,7 +292,7 @@ function LuxuryVectorIllustration({
     return (
       <svg
         viewBox="0 0 180 180"
-        className="w-36 h-36 mx-auto"
+        className="w-28 sm:w-36 h-auto max-w-full mx-auto"
         fill="none"
         aria-hidden="true"
       >
@@ -397,10 +397,10 @@ export default function DesignerInvitationCard({
 
   const displayTitleFontClass =
     fontStyle === "CALLIGRAPHY"
-      ? "font-[family-name:var(--font-script)] text-5xl sm:text-6xl"
+      ? "font-[family-name:var(--font-script)] text-3xl sm:text-5xl"
       : fontStyle === "ROYAL_SERIF"
-      ? "font-[family-name:var(--font-serif-editorial)] text-4xl sm:text-5xl font-bold tracking-wide"
-      : "font-sans text-3xl sm:text-5xl font-extrabold tracking-tight";
+      ? "font-[family-name:var(--font-serif-editorial)] text-2xl sm:text-4xl font-bold tracking-wide"
+      : "font-sans text-2xl sm:text-3xl font-extrabold tracking-tight";
 
   const langFontClass =
     lang === "si"
@@ -423,7 +423,7 @@ export default function DesignerInvitationCard({
   return (
     <div
       className={`relative w-full mx-auto rounded-3xl shadow-2xl overflow-hidden transition-all duration-500 ${
-        printMode ? "max-w-[540px] rounded-none shadow-none" : "max-w-2xl"
+        printMode ? "max-w-[540px] rounded-none shadow-none" : "max-w-[380px] sm:max-w-2xl"
       } ${isWatermarked ? "select-none" : ""}`}
       style={{
         background: theme.cardBg,
@@ -475,7 +475,7 @@ export default function DesignerInvitationCard({
 
       {/* Ornate Double Metallic Foil Inner Frame */}
       <div
-        className={`m-3 sm:m-4 rounded-2xl p-6 sm:p-9 relative z-10 ${
+        className={`m-2.5 sm:m-4 rounded-2xl p-4 sm:p-6 md:p-9 relative z-10 ${
           isWatermarked ? "print:hidden" : ""
         }`}
         style={{

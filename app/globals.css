@@ -4,9 +4,29 @@
   --font-inter: "Inter", sans-serif;
 }
 
-/* Smooth scrollbar */
-html {
+/* Smooth scrollbar & prevent horizontal overflow while preserving sticky */
+html,
+body {
   scroll-behavior: smooth;
+  overflow-x: clip;
+  max-width: 100%;
+}
+
+/* Prevent iOS Safari auto-zoom on form controls (<16px triggers zoom) */
+@layer base {
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+  select,
+  textarea {
+    font-size: 1rem;
+  }
+
+  @media (min-width: 640px) {
+    input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+    select,
+    textarea {
+      font-size: 0.875rem;
+    }
+  }
 }
 
 /* Custom scrollbar for webkit browsers */

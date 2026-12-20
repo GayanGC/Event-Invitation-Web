@@ -25,13 +25,13 @@ export default function EventAnalyticsCharts({
   plateData,
 }: AnalyticsChartsProps) {
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+    <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 sm:gap-6 min-w-0 max-w-full">
       {/* RSVP Breakdown */}
-      <div className="rounded-2xl bg-white/[0.03] border border-white/10 p-5">
-        <h3 className="text-sm font-semibold text-slate-200 mb-4">
+      <div className="min-w-0 max-w-full rounded-2xl bg-white/[0.03] border border-white/10 p-4 sm:p-5">
+        <h3 className="text-sm font-semibold text-slate-200 mb-3 sm:mb-4">
           RSVP Status Breakdown
         </h3>
-        <div className="h-56">
+        <div className="w-full min-w-0 overflow-hidden h-[220px] sm:h-[260px]">
           <ResponsiveContainer width="100%" height="100%">
             <PieChart>
               <Pie
@@ -59,7 +59,7 @@ export default function EventAnalyticsCharts({
             </PieChart>
           </ResponsiveContainer>
         </div>
-        <div className="flex justify-center gap-4 text-xs text-slate-300 mt-2">
+        <div className="flex flex-wrap justify-center gap-x-4 gap-y-1.5 text-xs text-slate-300 mt-2">
           {rsvpData.map((item) => (
             <div key={item.name} className="flex items-center gap-1.5">
               <span
@@ -75,11 +75,11 @@ export default function EventAnalyticsCharts({
       </div>
 
       {/* Adults vs Kids Plates */}
-      <div className="rounded-2xl bg-white/[0.03] border border-white/10 p-5">
-        <h3 className="text-sm font-semibold text-slate-200 mb-4">
+      <div className="min-w-0 max-w-full rounded-2xl bg-white/[0.03] border border-white/10 p-4 sm:p-5">
+        <h3 className="text-sm font-semibold text-slate-200 mb-3 sm:mb-4">
           Confirmed Plates (Adults vs Kids)
         </h3>
-        <div className="h-60">
+        <div className="w-full min-w-0 overflow-hidden h-[220px] sm:h-[260px]">
           <ResponsiveContainer width="100%" height="100%">
             <BarChart data={plateData}>
               <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.08)" />
@@ -100,11 +100,11 @@ export default function EventAnalyticsCharts({
       </div>
 
       {/* Bar Planner Preferences */}
-      <div className="rounded-2xl bg-white/[0.03] border border-white/10 p-5">
-        <h3 className="text-sm font-semibold text-slate-200 mb-4">
+      <div className="min-w-0 max-w-full rounded-2xl bg-white/[0.03] border border-white/10 p-4 sm:p-5">
+        <h3 className="text-sm font-semibold text-slate-200 mb-3 sm:mb-4">
           Alcoholic vs Non-Alcoholic Headcount
         </h3>
-        <div className="h-60">
+        <div className="w-full min-w-0 overflow-hidden h-[220px] sm:h-[260px]">
           <ResponsiveContainer width="100%" height="100%">
             <BarChart data={barData}>
               <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.08)" />

@@ -18,6 +18,7 @@ export default async function DashboardLayout({
         name: session.user.name,
         email: session.user.email,
         plan: (session.user as { plan?: string }).plan ?? "free",
+        role: (session.user as { role?: string }).role ?? "USER",
       }}
     >
       {children}

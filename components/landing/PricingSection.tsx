@@ -65,18 +65,18 @@ export default function PricingSection() {
   return (
     <section
       id="pricing"
-      className="relative py-28 px-4 overflow-hidden bg-slate-950"
+      className="relative py-16 sm:py-28 px-4 overflow-hidden bg-slate-950"
     >
       {/* Background gradient */}
       <div className="absolute inset-0 bg-[radial-gradient(ellipse_60%_40%_at_50%_100%,rgba(99,60,220,0.12),transparent)]" />
 
       <div className="relative z-10 max-w-5xl mx-auto">
         {/* Section header */}
-        <div className="text-center max-w-2xl mx-auto mb-16">
+        <div className="text-center max-w-2xl mx-auto mb-10 sm:mb-16">
           <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-violet-500/10 border border-violet-500/20 text-violet-300 text-sm font-medium mb-4">
             Simple pricing
           </div>
-          <h2 className="text-4xl sm:text-5xl font-extrabold text-white tracking-tight mb-4">
+          <h2 className="text-3xl sm:text-5xl font-extrabold text-white tracking-tight mb-4">
             Start free,{" "}
             <span className="bg-gradient-to-r from-violet-400 to-indigo-400 bg-clip-text text-transparent">
               scale as you grow
@@ -95,7 +95,7 @@ export default function PricingSection() {
               <div
                 key={tier.id}
                 id={`pricing-card-${tier.id}`}
-                className={`relative rounded-2xl p-8 transition-all duration-300 ${
+                className={`relative rounded-2xl p-6 sm:p-8 transition-all duration-300 ${
                   tier.highlight
                     ? "bg-gradient-to-b from-violet-600/20 to-indigo-600/10 border border-violet-500/40 shadow-2xl shadow-violet-900/30"
                     : "bg-white/[0.03] border border-white/[0.08] hover:border-white/15"
