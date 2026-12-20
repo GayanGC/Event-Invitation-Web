@@ -47,6 +47,39 @@ export default function TemplatePickerGrid({
               }`}
             >
               {/* Miniature Card Visual Swatch */}
+              {tpl.id === "royal-burgundy-kandyan" ? (
+                <div
+                  className="relative h-24 w-full rounded-xl overflow-hidden flex flex-col items-center justify-center text-center mb-2.5"
+                  style={{
+                    background: "linear-gradient(180deg, #FBF6EE 0%, #F5ECDF 100%)",
+                    border: "1.5px solid #C8A563",
+                  }}
+                >
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src="/assets/templates/royal-burgundy/floral-top-left.webp"
+                    alt=""
+                    className="absolute top-0 left-0 w-10 h-auto pointer-events-none"
+                  />
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src="/assets/templates/royal-burgundy/floral-bottom-right.webp"
+                    alt=""
+                    className="absolute bottom-0 right-0 w-10 h-auto pointer-events-none"
+                  />
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src="/assets/templates/royal-burgundy/kandyan-couple.webp"
+                    alt={tpl.name}
+                    className="relative z-10 h-16 w-auto object-contain"
+                  />
+                  {isSelected && (
+                    <span className="absolute top-1.5 right-1.5 z-20 w-5 h-5 rounded-full bg-[#6E1423] text-white flex items-center justify-center shadow">
+                      <Check className="w-3 h-3" />
+                    </span>
+                  )}
+                </div>
+              ) : (
               <div
                 className="relative h-24 w-full rounded-xl overflow-hidden p-2.5 flex flex-col items-center justify-center text-center mb-2.5"
                 style={{
@@ -100,6 +133,7 @@ export default function TemplatePickerGrid({
                   </span>
                 )}
               </div>
+              )}
 
               <p className="text-xs font-semibold text-white truncate">
                 {tpl.name}

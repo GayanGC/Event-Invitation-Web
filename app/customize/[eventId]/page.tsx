@@ -23,6 +23,7 @@ import TimeSelector from "@/components/ui/TimeSelector";
 import VenueSelector from "@/components/VenueSelector";
 import DesignerInvitationCard from "@/components/DesignerInvitationCard";
 import TemplatePickerGrid from "@/components/TemplatePickerGrid";
+import { compressCouplePhoto } from "@/lib/compressImage";
 import {
   getDefaultPresetForCategory,
   getPresetsForCategory,
@@ -90,6 +91,7 @@ export default function CustomizeEventPage({
     venueAddress: "",
     venueMapUrl: "",
     coverImage: "",
+    coverPhotoUrl: "",
     illustrationType: "AUTO" as IllustrationType,
     musicMood: "NONE" as MusicMood,
     themePreset: "UDARATA_ROYAL" as ThemePreset,
@@ -147,6 +149,7 @@ export default function CustomizeEventPage({
             venueAddress: ev.venueAddress ?? "",
             venueMapUrl: ev.venueMapUrl ?? "",
             coverImage: ev.coverImage ?? "",
+            coverPhotoUrl: ev.coverPhotoUrl ?? "",
             illustrationType: ev.illustrationType ?? "AUTO",
             musicMood: ev.musicMood ?? "NONE",
             themePreset: ev.themePreset ?? getDefaultPresetForCategory(cat),
@@ -564,6 +567,72 @@ export default function CustomizeEventPage({
                       })
                     }
                   />
+
+                  {form.templateId === "royal-burgundy-kandyan" && (
+                    <div className="rounded-xl bg-white/[0.03] border border-white/10 p-3.5 space-y-2.5">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-xs font-semibold text-slate-200">
+                          Center Artwork
+                        </span>
+                        {form.coverPhotoUrl && (
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setForm({ ...form, coverPhotoUrl: "" })
+                            }
+                            className="text-xs text-red-300 hover:text-red-200 underline cursor-pointer"
+                          >
+                            Remove
+                          </button>
+                        )}
+                      </div>
+                      <div className="grid grid-cols-2 gap-2">
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setForm({ ...form, coverPhotoUrl: "" })
+                          }
+                          className={`py-2 px-3 rounded-xl text-xs font-medium border cursor-pointer ${
+                            !form.coverPhotoUrl
+                              ? "bg-violet-600/25 border-violet-400 text-white"
+                              : "bg-white/5 border-white/10 text-slate-300"
+                          }`}
+                        >
+                          Kandyan Couple
+                        </button>
+                        <label className="py-2 px-3 rounded-xl text-xs font-medium border border-white/10 bg-white/5 hover:bg-white/10 text-slate-200 text-center cursor-pointer">
+                          Upload Your Photo
+                          <input
+                            type="file"
+                            accept="image/*"
+                            className="hidden"
+                            onChange={async (e) => {
+                              const file = e.target.files?.[0];
+                              if (!file) return;
+                              const compressed = await compressCouplePhoto(file);
+                              setForm((prev) => ({
+                                ...prev,
+                                coverPhotoUrl: compressed,
+                              }));
+                            }}
+                          />
+                        </label>
+                      </div>
+                      {form.coverPhotoUrl && (
+                        <div className="flex items-center gap-2.5 pt-1">
+                          {/* eslint-disable-next-line @next/next/no-img-element */}
+                          <img
+                            src={form.coverPhotoUrl}
+                            alt="Couple preview"
+                            className="w-10 h-12 rounded-t-full object-cover object-top border border-[#C8A563]"
+                          />
+                          <span className="text-[11px] text-emerald-300">
+                            Custom portrait active
+                          </span>
+                        </div>
+                      )}
+                    </div>
+                  )}
 
                   {/* Theme Presets */}
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">

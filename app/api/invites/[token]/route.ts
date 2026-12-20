@@ -1,3 +1,5 @@
+import fs from "fs";
+import path from "path";
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import connectDB from "@/lib/mongodb";
@@ -97,6 +99,10 @@ export async function GET(
       ? await getEventWishes(event._id.toString())
       : [];
 
+    const hasThemeAudio = fs.existsSync(
+      path.join(process.cwd(), "public/assets/audio/wedding-theme.mp3")
+    );
+
     return NextResponse.json({
       invite: {
         ...inviteObj,
@@ -110,6 +116,7 @@ export async function GET(
       },
       qrDataUrl,
       wishes,
+      musicUrl: hasThemeAudio ? "/assets/audio/wedding-theme.mp3" : null,
     });
   } catch (error) {
     console.error("[GET /api/invites/[token]]", error);

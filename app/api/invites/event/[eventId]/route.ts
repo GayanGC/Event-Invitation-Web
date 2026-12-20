@@ -1,4 +1,6 @@
 import crypto from "crypto";
+import fs from "fs";
+import path from "path";
 import { NextRequest, NextResponse } from "next/server";
 import { Types } from "mongoose";
 import { z } from "zod";
@@ -72,6 +74,10 @@ export async function GET(
       ? await getEventWishes(event._id.toString())
       : [];
 
+    const hasThemeAudio = fs.existsSync(
+      path.join(process.cwd(), "public/assets/audio/wedding-theme.mp3")
+    );
+
     return NextResponse.json({
       event: {
         ...event,
@@ -79,6 +85,7 @@ export async function GET(
         host: event.host.toString(),
       },
       wishes,
+      musicUrl: hasThemeAudio ? "/assets/audio/wedding-theme.mp3" : null,
     });
   } catch (error) {
     console.error("[GET /api/invites/event/[eventId]]", error);

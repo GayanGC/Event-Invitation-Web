@@ -86,6 +86,7 @@ export async function PATCH(
       "venueAddress",
       "venueMapUrl",
       "coverImage",
+      "coverPhotoUrl",
       "illustrationType",
       "musicMood",
       "themePreset",
@@ -108,8 +109,23 @@ export async function PATCH(
     const updates: Record<string, unknown> = {};
     for (const key of allowedFields) {
       if (body[key] !== undefined) {
-        updates[key] =
-          key === "eventDate" ? new Date(String(body[key])) : body[key];
+        if (key === "coverPhotoUrl") {
+          const val = String(body[key]);
+          const valid =
+            val === "" ||
+            /^https:\/\/.+/i.test(val) ||
+            /^data:image\/(webp|jpeg|png);base64,[A-Za-z0-9+/=]+$/i.test(val);
+          if (!valid || val.length > 225000) {
+            return NextResponse.json(
+              { error: "Invalid or oversized cover photo (max 220 KB)" },
+              { status: 400 }
+            );
+          }
+          updates[key] = val;
+        } else {
+          updates[key] =
+            key === "eventDate" ? new Date(String(body[key])) : body[key];
+        }
       }
     }
 

@@ -70,6 +70,120 @@ select:-webkit-autofill {
   transition: background-color 9999s ease-in-out 0s;
 }
 
+/* Royal Burgundy Curtain Ambient Petals & Bokeh */
+@keyframes velvetPetalFall {
+  0% {
+    transform: translate3d(0, -10%, 0) rotate(0deg);
+    opacity: 0;
+  }
+  15% {
+    opacity: 0.55;
+  }
+  85% {
+    opacity: 0.45;
+  }
+  100% {
+    transform: translate3d(18px, 115%, 0) rotate(220deg);
+    opacity: 0;
+  }
+}
+
+@keyframes velvetBokehFloat {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+    opacity: 0.22;
+  }
+  50% {
+    transform: translate3d(-6px, -12px, 0) scale(1.15);
+    opacity: 0.48;
+  }
+}
+
+.velvet-petal {
+  animation: velvetPetalFall linear infinite;
+  will-change: transform, opacity;
+}
+
+.velvet-bokeh {
+  animation: velvetBokehFloat ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+@keyframes velvetPetalSway {
+  0% {
+    transform: translate3d(0, -10vh, 0) rotate(0deg);
+    opacity: 0;
+  }
+  12% {
+    opacity: 0.6;
+  }
+  50% {
+    transform: translate3d(22px, 52vh, 0) rotate(140deg);
+    opacity: 0.52;
+  }
+  88% {
+    opacity: 0.42;
+  }
+  100% {
+    transform: translate3d(-14px, 112vh, 0) rotate(280deg);
+    opacity: 0;
+  }
+}
+
+@keyframes velvetPetalBurst {
+  0% {
+    transform: translate3d(0, -8vh, 0) rotate(0deg) scale(0.85);
+    opacity: 0;
+  }
+  15% {
+    opacity: 0.85;
+  }
+  100% {
+    transform: translate3d(var(--burst-x, 20px), 108vh, 0) rotate(320deg) scale(1);
+    opacity: 0;
+  }
+}
+
+@keyframes eqBarBounce {
+  0%,
+  100% {
+    transform: scaleY(0.35);
+  }
+  50% {
+    transform: scaleY(1);
+  }
+}
+
+.velvet-petal-sway {
+  animation: velvetPetalSway linear infinite;
+  will-change: transform, opacity;
+}
+
+.velvet-petal-burst {
+  animation: velvetPetalBurst 2.5s cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards;
+  will-change: transform, opacity;
+}
+
+.eq-bar {
+  transform-origin: bottom;
+  animation: eqBarBounce 0.9s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .velvet-petal,
+  .velvet-bokeh,
+  .velvet-petal-sway,
+  .velvet-petal-burst,
+  .eq-bar {
+    animation: none !important;
+  }
+  .velvet-petal-sway,
+  .velvet-petal-burst {
+    display: none !important;
+  }
+}
+
 /* Luxury Designer Print Styles */
 @media print {
   @page {

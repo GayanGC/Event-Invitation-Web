@@ -25,7 +25,24 @@ export interface CuratedTemplate {
 }
 
 export const CURATED_TEMPLATES: CuratedTemplate[] = [
-  // ── 3 Wedding Templates ─────────────────────────────────────────────
+  // ── 4 Wedding Templates ─────────────────────────────────────────────
+  {
+    id: "royal-burgundy-kandyan",
+    name: "Royal Burgundy Kandyan",
+    tagline: "Velvet curtain reveal, antique gold filigree & Sri Lankan Kandyan luxury",
+    badge: "Boutique Royal",
+    eventType: "WEDDING",
+    themePreset: "UDARATA_ROYAL",
+    frameStyle: "ROYAL_FILIGREE",
+    fontStyle: "CALLIGRAPHY",
+    illustrationType: "KANDYAN_COUPLE",
+    bgColor: "#FBF7EF",
+    bgGradient: "radial-gradient(circle at 50% 25%, #FFFDF8 0%, #FBF7EF 55%, #F2E7D3 100%)",
+    themeColor: "#5E0F24",
+    accentColor: "#B88E4A",
+    textColor: "#2B0610",
+    isDark: false,
+  },
   {
     id: "wedding-udarata-poruwa",
     name: "Udarata Royal Poruwa",

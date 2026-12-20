@@ -24,9 +24,12 @@ import type {
 import { applyCustomColors, resolveThemeConfig } from "@/lib/themes";
 import { CATEGORY_DEFAULTS, TRANSLATIONS } from "@/lib/i18n";
 import { AmbientAudioPlayer } from "@/lib/ambientAudio";
+import VelvetCurtainReveal from "@/components/VelvetCurtainReveal";
+import RoyalBurgundyCard from "@/components/templates/RoyalBurgundyCard";
 
 export interface DesignerCardEvent {
   eventType?: EventCategory;
+  templateId?: string;
   title: string;
   hostName?: string;
   brideName: string;
@@ -37,6 +40,7 @@ export interface DesignerCardEvent {
   venueAddress?: string;
   venueMapUrl?: string;
   coverImage?: string;
+  coverPhotoUrl?: string;
   illustrationType?: IllustrationType;
   musicMood?: MusicMood;
   themePreset?: ThemePreset | string;
@@ -52,11 +56,13 @@ export interface DesignerCardEvent {
 interface DesignerInvitationCardProps {
   event: DesignerCardEvent;
   guestName?: string;
+  isPersonalized?: boolean;
   lang: SupportedLanguage;
   isOpened: boolean;
   onOpen?: () => void;
   printMode?: boolean;
   watermarked?: boolean;
+  fullScreenCurtain?: boolean;
 }
 
 function getInitials(event: DesignerCardEvent): string {
@@ -334,11 +340,13 @@ function LuxuryVectorIllustration({
 export default function DesignerInvitationCard({
   event,
   guestName = "Valued Guest",
+  isPersonalized = false,
   lang,
   isOpened,
   onOpen,
   printMode = false,
   watermarked = false,
+  fullScreenCurtain = false,
 }: DesignerInvitationCardProps) {
   const isWatermarked =
     watermarked || event.planTier === "FREE_PREVIEW";
@@ -419,6 +427,61 @@ export default function DesignerInvitationCard({
         day: "numeric",
       })
     : "Date TBD";
+
+  const isRoyalBurgundy = event.templateId === "royal-burgundy-kandyan";
+  const isRoyalBurgundyCurtain = !isOpened && !printMode && isRoyalBurgundy;
+
+  if (isRoyalBurgundy) {
+    if (isRoyalBurgundyCurtain && fullScreenCurtain) {
+      return (
+        <VelvetCurtainReveal
+          brideName={event.brideName}
+          groomName={event.groomName}
+          eventDate={event.eventDate}
+          lang={lang}
+          isOpen={isOpened}
+          onOpen={handleOpenEnvelope}
+          isWatermarked={isWatermarked}
+          className="!fixed inset-0 z-50 !min-h-[100dvh] h-[100dvh] w-full"
+        />
+      );
+    }
+
+    if (isRoyalBurgundyCurtain) {
+      return (
+        <div
+          className={`relative w-full mx-auto rounded-3xl shadow-2xl overflow-hidden max-w-[380px] sm:max-w-2xl ${
+            isWatermarked ? "select-none" : ""
+          }`}
+          style={{
+            background: "#1B0309",
+            border: "1.5px solid #B88E4A",
+          }}
+        >
+          <VelvetCurtainReveal
+            brideName={event.brideName}
+            groomName={event.groomName}
+            eventDate={event.eventDate}
+            lang={lang}
+            isOpen={isOpened}
+            onOpen={handleOpenEnvelope}
+            isWatermarked={isWatermarked}
+          />
+        </div>
+      );
+    }
+
+    return (
+      <RoyalBurgundyCard
+        event={event}
+        guestName={guestName}
+        isPersonalized={isPersonalized}
+        lang={lang}
+        watermarked={isWatermarked}
+        printMode={printMode}
+      />
+    );
+  }
 
   return (
     <div

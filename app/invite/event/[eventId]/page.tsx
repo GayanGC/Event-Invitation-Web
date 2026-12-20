@@ -19,6 +19,8 @@ import {
 import DesignerInvitationCard, {
   type DesignerCardEvent,
 } from "@/components/DesignerInvitationCard";
+import RosePetalsOverlay from "@/components/templates/RosePetalsOverlay";
+import FloatingMusicPlayer from "@/components/templates/FloatingMusicPlayer";
 import { TRANSLATIONS, getCategoryWishLabels } from "@/lib/i18n";
 import type { SupportedLanguage } from "@/models/WeddingEvent";
 
@@ -48,6 +50,7 @@ interface PublicEventData {
     wishMessage: string;
     wishPinned?: boolean;
   }[];
+  musicUrl?: string | null;
 }
 
 interface CreatedInvite {
@@ -67,6 +70,7 @@ export default function PublicEventInvitePage({
   const [data, setData] = useState<PublicEventData | null>(null);
   const [lang, setLang] = useState<SupportedLanguage>("en");
   const [envelopeOpened, setEnvelopeOpened] = useState(false);
+  const [musicStartTrigger, setMusicStartTrigger] = useState(0);
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
@@ -196,27 +200,60 @@ export default function PublicEventInvitePage({
   const { event, wishes } = data;
   const planTier = event.planTier ?? "FREE_PREVIEW";
   const wishText = getCategoryWishLabels(event.eventType, lang);
+  const isRoyalBurgundy = event.templateId === "royal-burgundy-kandyan";
 
   return (
-    <div className="min-h-screen bg-slate-950 text-white pb-20">
+    <div
+      className={`min-h-screen text-white pb-28 ${
+        isRoyalBurgundy ? "bg-[#23080D]" : "bg-slate-950"
+      }`}
+      style={
+        isRoyalBurgundy
+          ? {
+              backgroundImage:
+                "radial-gradient(ellipse at 50% 0%, rgba(110,20,35,0.45), transparent 70%)",
+            }
+          : undefined
+      }
+    >
       {/* Top Language Switcher */}
-      <div className="sticky top-0 z-30 bg-slate-950/85 backdrop-blur-md border-b border-white/10 px-3 py-2.5 sm:px-4 sm:py-3 print:hidden">
+      <div
+        className={`sticky top-0 z-30 backdrop-blur-md px-3 py-2.5 sm:px-4 sm:py-3 print:hidden ${
+          isRoyalBurgundy
+            ? "bg-[#23080D]/85 border-b border-[#C8A563]/25"
+            : "bg-slate-950/85 border-b border-white/10"
+        }`}
+      >
         <div className="max-w-3xl mx-auto flex items-center justify-between gap-2 min-w-0">
-          <div className="flex items-center gap-1.5 text-xs text-slate-400 min-w-0">
-            <Globe className="w-4 h-4 text-violet-400 shrink-0" />
+          <div
+            className={`flex items-center gap-1.5 text-xs min-w-0 ${
+              isRoyalBurgundy ? "text-[#EBD7AC]/80 font-[family-name:var(--font-serif-editorial)]" : "text-slate-400"
+            }`}
+          >
+            {!isRoyalBurgundy && (
+              <Globe className="w-4 h-4 text-violet-400 shrink-0" />
+            )}
             <span className="truncate">{event.title}</span>
           </div>
-          <div className="flex items-center gap-1 shrink-0">
+          <div className="flex items-center gap-2 sm:gap-3 shrink-0">
             {(["en", "si", "ta"] as SupportedLanguage[]).map((code) => (
               <button
                 key={code}
                 type="button"
                 onClick={() => setLang(code)}
-                className={`px-2.5 py-1 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
-                  lang === code
-                    ? "bg-violet-600 text-white"
-                    : "bg-white/5 text-slate-300 hover:bg-white/10"
-                }`}
+                className={
+                  isRoyalBurgundy
+                    ? `px-1.5 py-1 text-xs font-[family-name:var(--font-serif-editorial)] tracking-wide transition-colors cursor-pointer ${
+                        lang === code
+                          ? "text-[#F6E9C8] border-b border-[#C8A563] font-semibold"
+                          : "text-[#EBD7AC]/65 hover:text-[#F6E9C8]"
+                      }`
+                    : `px-2.5 py-1 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
+                        lang === code
+                          ? "bg-violet-600 text-white"
+                          : "bg-white/5 text-slate-300 hover:bg-white/10"
+                      }`
+                }
               >
                 {TRANSLATIONS[code].languageName}
               </button>
@@ -226,14 +263,29 @@ export default function PublicEventInvitePage({
       </div>
 
       <div className="max-w-3xl mx-auto px-3 py-4 sm:px-6 sm:py-8 space-y-6 sm:space-y-8 print:pt-4 print:bg-white">
+        {isRoyalBurgundy && envelopeOpened && (
+          <>
+            <RosePetalsOverlay />
+            <FloatingMusicPlayer
+              musicUrl={data.musicUrl ?? null}
+              autoStartTrigger={musicStartTrigger}
+            />
+          </>
+        )}
+
         {/* Luxury Designer Invitation Card */}
         <DesignerInvitationCard
           event={event}
           guestName={createdInvite?.guestName || guestName || "Honored Guest"}
+          isPersonalized={Boolean(createdInvite?.guestName)}
           lang={lang}
           isOpened={envelopeOpened}
-          onOpen={() => setEnvelopeOpened(true)}
+          onOpen={() => {
+            setEnvelopeOpened(true);
+            setMusicStartTrigger((t) => t + 1);
+          }}
           watermarked={planTier === "FREE_PREVIEW"}
+          fullScreenCurtain={true}
         />
 
         {planTier === "FREE_PREVIEW" && (
@@ -555,7 +607,11 @@ export default function PublicEventInvitePage({
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="w-full min-h-[44px] py-3 rounded-xl bg-gradient-to-r from-violet-600 to-pink-600 hover:from-violet-500 hover:to-pink-500 text-white font-semibold text-sm shadow-lg shadow-violet-500/25 cursor-pointer disabled:opacity-60 flex items-center justify-center gap-2"
+                  className={`w-full min-h-[44px] py-3 rounded-xl font-semibold text-sm cursor-pointer disabled:opacity-60 flex items-center justify-center gap-2 ${
+                    isRoyalBurgundy
+                      ? "bg-[#6E1423] hover:bg-[#82192A] border border-[#C8A563]/70 text-[#FBF6EE] shadow-lg shadow-black/30"
+                      : "bg-gradient-to-r from-violet-600 to-pink-600 hover:from-violet-500 hover:to-pink-500 text-white shadow-lg shadow-violet-500/25"
+                  }`}
                 >
                   {submitting && <Loader2 className="w-4 h-4 animate-spin" />}
                   {submitting ? t.updatingRsvp : t.submitRsvp}

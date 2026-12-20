@@ -51,6 +51,34 @@ export default function TemplatesSection() {
               className="group rounded-2xl bg-white/[0.03] border border-white/10 hover:border-violet-500/40 p-4 flex flex-col justify-between transition-all duration-300"
             >
               <div>
+                {tpl.id === "royal-burgundy-kandyan" ? (
+                  <div
+                    className="relative h-40 w-full rounded-xl overflow-hidden flex flex-col items-center justify-center text-center mb-4"
+                    style={{
+                      background: "linear-gradient(180deg, #FBF6EE 0%, #F5ECDF 100%)",
+                      border: "1.5px solid #C8A563",
+                    }}
+                  >
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src="/assets/templates/royal-burgundy/floral-top-left.webp"
+                      alt=""
+                      className="absolute top-0 left-0 w-16 h-auto pointer-events-none"
+                    />
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src="/assets/templates/royal-burgundy/floral-bottom-right.webp"
+                      alt=""
+                      className="absolute bottom-0 right-0 w-16 h-auto pointer-events-none"
+                    />
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src="/assets/templates/royal-burgundy/kandyan-couple.webp"
+                      alt={tpl.name}
+                      className="relative z-10 h-28 w-auto object-contain"
+                    />
+                  </div>
+                ) : (
                 <div
                   className="relative h-40 w-full rounded-xl overflow-hidden p-4 flex flex-col items-center justify-center text-center mb-4"
                   style={{
@@ -96,6 +124,7 @@ export default function TemplatesSection() {
                     </div>
                   </div>
                 </div>
+                )}
 
                 <h3 className="text-base font-bold text-white">{tpl.name}</h3>
                 <p className="text-xs sm:text-sm text-slate-400 mt-1 leading-relaxed">

@@ -7,6 +7,17 @@ import GuestInvite from "@/models/GuestInvite";
 import { getDefaultPresetForCategory, resolveThemeConfig } from "@/lib/themes";
 import { CATEGORY_DEFAULTS } from "@/lib/i18n";
 
+const coverPhotoSchema = z
+  .string()
+  .max(225000, "Cover photo payload must be under 220 KB")
+  .refine(
+    (val) =>
+      val === "" ||
+      /^https:\/\/.+/i.test(val) ||
+      /^data:image\/(webp|jpeg|png);base64,[A-Za-z0-9+/=]+$/i.test(val),
+    "Invalid cover photo URL or image format"
+  );
+
 const createWeddingSchema = z.object({
   eventType: z.enum(["WEDDING", "PARTY", "GET_TOGETHER"]).optional(),
   title: z.string().trim().min(2).max(200),
@@ -29,6 +40,7 @@ const createWeddingSchema = z.object({
   customBgColor: z.string().trim().max(30).optional(),
   customAccentColor: z.string().trim().max(30).optional(),
   dressCode: z.string().trim().max(120).optional(),
+  coverPhotoUrl: coverPhotoSchema.optional(),
   musicMood: z.enum(["NONE", "ROMANTIC_PIANO", "KANDYAN_INSTRUMENTAL", "LOUNGE_CELEBRATION"]).optional(),
 });
 
@@ -150,6 +162,7 @@ export async function POST(req: NextRequest) {
       customBgColor: data.customBgColor || "",
       customAccentColor: data.customAccentColor || "",
       dressCode: data.dressCode || "",
+      coverPhotoUrl: data.coverPhotoUrl || "",
       musicMood: data.musicMood || "NONE",
       customMessage: CATEGORY_DEFAULTS[eventType].message,
       planTier: "FREE_PREVIEW",

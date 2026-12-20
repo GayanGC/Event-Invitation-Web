@@ -17,6 +17,7 @@ import DesignerInvitationCard from "@/components/DesignerInvitationCard";
 import TemplatePickerGrid from "@/components/TemplatePickerGrid";
 import TimeSelector from "@/components/ui/TimeSelector";
 import VenueSelector from "@/components/VenueSelector";
+import { compressCouplePhoto } from "@/lib/compressImage";
 import {
   CURATED_TEMPLATES,
   getTemplatesForCategory,
@@ -57,6 +58,7 @@ export default function PublicCreateCardPage() {
   const [venueMapUrl, setVenueMapUrl] = useState("");
   const [dressCode, setDressCode] = useState("Formal / Traditional");
   const [musicMood, setMusicMood] = useState<MusicMood>("ROMANTIC_PIANO");
+  const [coverPhotoUrl, setCoverPhotoUrl] = useState("");
   const [lang, setLang] = useState<SupportedLanguage>("en");
   const [previewOpened, setPreviewOpened] = useState(true);
   const [mobileView, setMobileView] = useState<"edit" | "preview">("edit");
@@ -126,6 +128,7 @@ export default function PublicCreateCardPage() {
           themeColor: selectedTemplate.themeColor,
           accentColor: selectedTemplate.accentColor,
           dressCode,
+          coverPhotoUrl,
           musicMood,
         }),
       });
@@ -424,6 +427,68 @@ export default function PublicCreateCardPage() {
                   </select>
                 </div>
               </div>
+              {selectedTemplate.id === "royal-burgundy-kandyan" && (
+                <div className="rounded-2xl bg-white/[0.03] border border-white/10 p-3.5 space-y-2.5">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-xs font-semibold text-slate-200">
+                      Center Artwork
+                    </span>
+                    {coverPhotoUrl && (
+                      <button
+                        type="button"
+                        onClick={() => setCoverPhotoUrl("")}
+                        className="text-xs text-red-300 hover:text-red-200 underline cursor-pointer"
+                      >
+                        Remove
+                      </button>
+                    )}
+                  </div>
+                  <div className="grid grid-cols-2 gap-2">
+                    <button
+                      type="button"
+                      onClick={() => setCoverPhotoUrl("")}
+                      className={`py-2 px-3 rounded-xl text-xs font-medium border cursor-pointer ${
+                        !coverPhotoUrl
+                          ? "bg-violet-600/25 border-violet-400 text-white"
+                          : "bg-white/5 border-white/10 text-slate-300"
+                      }`}
+                    >
+                      Kandyan Couple
+                    </button>
+                    <label className="py-2 px-3 rounded-xl text-xs font-medium border border-white/10 bg-white/5 hover:bg-white/10 text-slate-200 text-center cursor-pointer">
+                      Upload Your Photo
+                      <input
+                        type="file"
+                        accept="image/*"
+                        className="hidden"
+                        onChange={async (e) => {
+                          const file = e.target.files?.[0];
+                          if (!file) return;
+                          try {
+                            const compressed = await compressCouplePhoto(file);
+                            setCoverPhotoUrl(compressed);
+                          } catch {
+                            setError("Could not process that photo.");
+                          }
+                        }}
+                      />
+                    </label>
+                  </div>
+                  {coverPhotoUrl && (
+                    <div className="flex items-center gap-2.5 pt-1">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src={coverPhotoUrl}
+                        alt="Couple preview"
+                        className="w-10 h-12 rounded-t-full object-cover object-top border border-[#C8A563]"
+                      />
+                      <span className="text-[11px] text-emerald-300">
+                        Custom portrait active
+                      </span>
+                    </div>
+                  )}
+                </div>
+              )}
             </div>
 
             <button
@@ -488,6 +553,7 @@ export default function PublicCreateCardPage() {
             <DesignerInvitationCard
               event={{
                 eventType,
+                templateId: selectedTemplate.id,
                 title,
                 hostName,
                 brideName,
@@ -498,6 +564,7 @@ export default function PublicCreateCardPage() {
                 venueAddress,
                 venueMapUrl,
                 dressCode,
+                coverPhotoUrl,
                 musicMood,
                 themePreset: selectedTemplate.themePreset,
                 frameStyle: selectedTemplate.frameStyle,

@@ -50,6 +50,7 @@ export interface IWeddingEvent extends Document {
   venueAddress: string;
   venueMapUrl?: string;
   coverImage?: string;
+  coverPhotoUrl?: string;
   illustrationType: IllustrationType;
   musicMood: MusicMood;
   themePreset: ThemePreset;
@@ -146,6 +147,10 @@ const WeddingEventSchema = new Schema<IWeddingEvent>(
       trim: true,
     },
     coverImage: {
+      type: String,
+      default: "",
+    },
+    coverPhotoUrl: {
       type: String,
       default: "",
     },

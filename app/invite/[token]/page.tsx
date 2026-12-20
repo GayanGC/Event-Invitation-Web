@@ -18,6 +18,8 @@ import {
 import DesignerInvitationCard, {
   type DesignerCardEvent,
 } from "@/components/DesignerInvitationCard";
+import RosePetalsOverlay from "@/components/templates/RosePetalsOverlay";
+import FloatingMusicPlayer from "@/components/templates/FloatingMusicPlayer";
 import { TRANSLATIONS, getCategoryWishLabels } from "@/lib/i18n";
 import type { SupportedLanguage } from "@/models/WeddingEvent";
 
@@ -64,6 +66,7 @@ interface InviteData {
     wishesWallEnabled: boolean;
   };
   qrDataUrl: string | null;
+  musicUrl?: string | null;
   wishes: {
     _id: string;
     guestName: string;
@@ -81,6 +84,9 @@ export default function GuestInvitePage({
   const [data, setData] = useState<InviteData | null>(null);
   const [lang, setLang] = useState<SupportedLanguage>("en");
   const [envelopeOpened, setEnvelopeOpened] = useState(false);
+  const [rsvpExpanded, setRsvpExpanded] = useState(false);
+  const [burstKey, setBurstKey] = useState(0);
+  const [musicStartTrigger, setMusicStartTrigger] = useState(0);
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
@@ -110,6 +116,7 @@ export default function GuestInvitePage({
         setLang(json.invite.preferredLanguage || json.event.defaultLanguage || "en");
         if (json.invite.rsvpStatus !== "pending") {
           setEnvelopeOpened(true);
+          setRsvpExpanded(true);
         }
         setRsvpStatus(
           json.invite.rsvpStatus === "declined" ? "declined" : "accepted"
@@ -236,27 +243,105 @@ export default function GuestInvitePage({
   const { event, invite, qrDataUrl, wishes } = data;
   const planTier = event.planTier ?? "FREE_PREVIEW";
   const wishText = getCategoryWishLabels(event.eventType, lang);
+  const isRoyalBurgundy = event.templateId === "royal-burgundy-kandyan";
+  const showImComingCta =
+    isRoyalBurgundy &&
+    envelopeOpened &&
+    planTier === "CARD_AND_DASHBOARD" &&
+    !rsvpExpanded &&
+    invite.rsvpStatus === "pending";
+  const showRsvpForm =
+    !isRoyalBurgundy || rsvpExpanded || invite.rsvpStatus !== "pending";
+
+  const CTA_COPY: Record<
+    SupportedLanguage,
+    { question: string; button: string; hint: string; decline: string }
+  > = {
+    en: {
+      question: "Will you celebrate with us?",
+      button: "I'M COMING",
+      hint: "TAP TO RSVP & LET THE ROSES FALL",
+      decline: "Unable to attend?",
+    },
+    si: {
+      question: "ඔබ අප සමඟ එක්වන්නේද?",
+      button: "මම පැමිණෙමි",
+      hint: "RSVP කිරීමට මෙතැන ඔබන්න",
+      decline: "සහභාගී වීමට නොහැකිද?",
+    },
+    ta: {
+      question: "எங்களுடன் கொண்டாட வருகிறீர்களா?",
+      button: "நான் வருகிறேன்",
+      hint: "RSVP செய்ய இங்கே தட்டவும்",
+      decline: "கலந்துகொள்ள முடியவில்லையா?",
+    },
+  };
+
+  function handleImComing(status: "accepted" | "declined") {
+    setRsvpStatus(status);
+    setRsvpExpanded(true);
+    if (status === "accepted") {
+      setBurstKey((k) => k + 1);
+    }
+    window.setTimeout(() => {
+      document
+        .getElementById("rsvp-form")
+        ?.scrollIntoView({ behavior: "smooth", block: "start" });
+    }, 120);
+  }
 
   return (
-    <div className="min-h-screen bg-slate-950 text-white pb-20">
+    <div
+      className={`min-h-screen text-white pb-28 ${
+        isRoyalBurgundy ? "bg-[#23080D]" : "bg-slate-950"
+      }`}
+      style={
+        isRoyalBurgundy
+          ? {
+              backgroundImage:
+                "radial-gradient(ellipse at 50% 0%, rgba(110,20,35,0.45), transparent 70%)",
+            }
+          : undefined
+      }
+    >
       {/* Top Language Switcher */}
-      <div className="sticky top-0 z-30 bg-slate-950/85 backdrop-blur-md border-b border-white/10 px-3 py-2.5 sm:px-4 sm:py-3 print:hidden">
+      <div
+        className={`sticky top-0 z-30 backdrop-blur-md px-3 py-2.5 sm:px-4 sm:py-3 print:hidden ${
+          isRoyalBurgundy
+            ? "bg-[#23080D]/85 border-b border-[#C8A563]/25"
+            : "bg-slate-950/85 border-b border-white/10"
+        }`}
+      >
         <div className="max-w-3xl mx-auto flex items-center justify-between gap-2 min-w-0">
-          <div className="flex items-center gap-1.5 text-xs text-slate-400 min-w-0">
-            <Globe className="w-4 h-4 text-violet-400 shrink-0" />
+          <div
+            className={`flex items-center gap-1.5 text-xs min-w-0 ${
+              isRoyalBurgundy ? "text-[#EBD7AC]/80 font-[family-name:var(--font-serif-editorial)]" : "text-slate-400"
+            }`}
+          >
+            {!isRoyalBurgundy && (
+              <Globe className="w-4 h-4 text-violet-400 shrink-0" />
+            )}
             <span className="truncate">{event.title}</span>
           </div>
-          <div className="flex items-center gap-1 shrink-0">
+          <div className="flex items-center gap-2 sm:gap-3 shrink-0">
             {(["en", "si", "ta"] as SupportedLanguage[]).map((code) => (
               <button
                 key={code}
                 type="button"
                 onClick={() => setLang(code)}
-                className={`px-2.5 py-1 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
-                  lang === code
-                    ? "bg-violet-600 text-white"
-                    : "bg-white/5 text-slate-300 hover:bg-white/10"
-                }`}
+                className={
+                  isRoyalBurgundy
+                    ? `px-1.5 py-1 text-xs font-[family-name:var(--font-serif-editorial)] tracking-wide transition-colors cursor-pointer ${
+                        lang === code
+                          ? "text-[#F6E9C8] border-b border-[#C8A563] font-semibold"
+                          : "text-[#EBD7AC]/65 hover:text-[#F6E9C8]"
+                      }`
+                    : `px-2.5 py-1 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
+                        lang === code
+                          ? "bg-violet-600 text-white"
+                          : "bg-white/5 text-slate-300 hover:bg-white/10"
+                      }`
+                }
               >
                 {TRANSLATIONS[code].languageName}
               </button>
@@ -266,14 +351,29 @@ export default function GuestInvitePage({
       </div>
 
       <div className="max-w-3xl mx-auto px-3 py-4 sm:px-6 sm:py-8 space-y-6 sm:space-y-8 print:pt-4 print:bg-white">
+        {isRoyalBurgundy && envelopeOpened && (
+          <>
+            <RosePetalsOverlay burstKey={burstKey} />
+            <FloatingMusicPlayer
+              musicUrl={data.musicUrl ?? null}
+              autoStartTrigger={musicStartTrigger}
+            />
+          </>
+        )}
+
         {/* Luxury Designer Invitation Card */}
         <DesignerInvitationCard
           event={event}
           guestName={invite.guestName}
+          isPersonalized={true}
           lang={lang}
           isOpened={envelopeOpened}
-          onOpen={() => setEnvelopeOpened(true)}
+          onOpen={() => {
+            setEnvelopeOpened(true);
+            setMusicStartTrigger((t) => t + 1);
+          }}
           watermarked={planTier === "FREE_PREVIEW"}
+          fullScreenCurtain={true}
         />
 
         {planTier === "FREE_PREVIEW" && (
@@ -289,10 +389,50 @@ export default function GuestInvitePage({
 
         {envelopeOpened && planTier === "CARD_AND_DASHBOARD" && (
           <>
+        {/* "Will you celebrate with us?" -> I'M COMING Reveal CTA */}
+        {showImComingCta && (
+          <div className="rounded-3xl bg-[#2D0A12]/85 border border-[#C8A563]/45 p-6 sm:p-8 text-center space-y-4 shadow-xl shadow-black/35 print:hidden">
+            <h2
+              className={`text-[#DFC487] leading-snug ${
+                lang === "en"
+                  ? "font-[family-name:var(--font-script)] text-3xl sm:text-4xl"
+                  : "font-[family-name:var(--font-serif-editorial)] text-xl sm:text-2xl font-semibold"
+              }`}
+            >
+              {CTA_COPY[lang].question}
+            </h2>
+            <div className="pt-1 flex flex-col items-center gap-3">
+              <button
+                type="button"
+                onClick={() => handleImComing("accepted")}
+                className="min-h-[48px] px-8 py-3 rounded-full bg-[#6E1423] hover:bg-[#82192A] border border-[#C8A563] ring-1 ring-[#DFC487]/35 ring-offset-2 ring-offset-[#2D0A12] text-[#FBF6EE] font-[family-name:var(--font-serif-editorial)] text-sm font-semibold uppercase tracking-[0.22em] inline-flex items-center justify-center gap-2.5 cursor-pointer shadow-lg shadow-black/40 transition-colors"
+              >
+                <Heart className="w-4 h-4 text-[#DFC487] fill-[#DFC487]/30" />
+                <span>{CTA_COPY[lang].button}</span>
+              </button>
+              <p className="font-[family-name:var(--font-serif-editorial)] text-[10px] uppercase tracking-[0.22em] text-[#EBD7AC]/75">
+                {CTA_COPY[lang].hint}
+              </p>
+              <button
+                type="button"
+                onClick={() => handleImComing("declined")}
+                className="text-xs font-[family-name:var(--font-serif-editorial)] underline underline-offset-4 text-[#EBD7AC]/70 hover:text-[#F6E9C8] cursor-pointer pt-1"
+              >
+                {CTA_COPY[lang].decline}
+              </button>
+            </div>
+          </div>
+        )}
 
         {/* Personal QR Pass (shown when accepted) */}
         {invite.rsvpStatus === "accepted" && qrDataUrl && (
-          <div className="rounded-3xl bg-white/[0.04] border border-emerald-500/30 p-6 sm:p-8 flex flex-col sm:flex-row items-center gap-6">
+          <div
+            className={`rounded-3xl p-6 sm:p-8 flex flex-col sm:flex-row items-center gap-6 ${
+              isRoyalBurgundy
+                ? "bg-[#2D0A12]/85 border border-[#C8A563]/60"
+                : "bg-white/[0.04] border border-emerald-500/30"
+            }`}
+          >
             <div className="bg-white p-3 rounded-2xl shrink-0">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
@@ -302,24 +442,38 @@ export default function GuestInvitePage({
               />
             </div>
             <div className="space-y-2 text-center sm:text-left">
-              <div className="inline-flex items-center gap-2 text-emerald-300 text-sm font-semibold">
+              <div
+                className={`inline-flex items-center gap-2 text-sm font-semibold ${
+                  isRoyalBurgundy ? "text-[#DFC487]" : "text-emerald-300"
+                }`}
+              >
                 <QrCode className="w-4 h-4" />
                 <span>{t.qrPassTitle}</span>
                 {invite.checkedIn && (
-                  <span className="px-2 py-0.5 rounded-full bg-emerald-500/20 text-xs">
+                  <span
+                    className={`px-2 py-0.5 rounded-full text-xs ${
+                      isRoyalBurgundy
+                        ? "bg-[#6E1423] border border-[#C8A563]/50 text-[#FBF6EE]"
+                        : "bg-emerald-500/20"
+                    }`}
+                  >
                     {t.checkedInBadge}
                   </span>
                 )}
               </div>
-              <p className="text-sm text-slate-300">{t.qrPassSubtitle}</p>
-              <p className="text-xs text-slate-400">
+              <p className="text-sm text-[#F5ECDF]/90">{t.qrPassSubtitle}</p>
+              <p className="text-xs text-[#EBD7AC]/75">
                 {invite.guestName} • {invite.adultsCount} {t.adultsLabel},{" "}
                 {invite.kidsCount} {t.kidsLabel}
               </p>
               <button
                 type="button"
                 onClick={() => window.print()}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/15 text-xs font-medium text-white cursor-pointer print:hidden"
+                className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium cursor-pointer print:hidden ${
+                  isRoyalBurgundy
+                    ? "bg-[#6E1423]/70 hover:bg-[#6E1423] border border-[#C8A563]/50 text-[#FBF6EE]"
+                    : "bg-white/10 hover:bg-white/15 text-white"
+                }`}
               >
                 <Printer className="w-3.5 h-3.5" />
                 {t.printPass}
@@ -329,16 +483,28 @@ export default function GuestInvitePage({
         )}
 
         {/* Ultra-Compact RSVP Form */}
+        {showRsvpForm && (
         <form
+          id="rsvp-form"
           onSubmit={handleSubmit}
-          className="rounded-3xl bg-white/[0.03] border border-white/10 p-4 sm:p-6 space-y-4 print:hidden"
+          className={`rounded-3xl p-4 sm:p-6 space-y-4 print:hidden scroll-mt-20 ${
+            isRoyalBurgundy
+              ? "bg-[#2D0A12]/80 border border-[#C8A563]/35"
+              : "bg-white/[0.03] border border-white/10"
+          }`}
         >
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
               <h2 className="text-lg font-bold text-white">{t.rsvpTitle}</h2>
               <p className="text-xs text-slate-400">{t.rsvpSubtitle}</p>
             </div>
-            <span className="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-violet-500/15 border border-violet-500/30 text-violet-200">
+            <span
+              className={`inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold ${
+                isRoyalBurgundy
+                  ? "bg-[#6E1423]/60 border border-[#C8A563]/45 text-[#F6E9C8]"
+                  : "bg-violet-500/15 border border-violet-500/30 text-violet-200"
+              }`}
+            >
               {t.allocatedSeats}: {invite.maxGuests} ({t.reduceHint})
             </span>
           </div>
@@ -363,7 +529,9 @@ export default function GuestInvitePage({
               onClick={() => setRsvpStatus("accepted")}
               className={`py-2.5 px-3 rounded-xl text-xs sm:text-sm font-semibold border transition-all cursor-pointer ${
                 rsvpStatus === "accepted"
-                  ? "bg-emerald-600/25 border-emerald-500 text-emerald-200"
+                  ? isRoyalBurgundy
+                    ? "bg-[#6E1423] border-[#C8A563] text-[#FBF6EE]"
+                    : "bg-emerald-600/25 border-emerald-500 text-emerald-200"
                   : "bg-white/5 border-white/10 text-slate-300"
               }`}
             >
@@ -565,16 +733,27 @@ export default function GuestInvitePage({
           <button
             type="submit"
             disabled={submitting}
-            className="w-full min-h-[44px] py-3 rounded-xl bg-gradient-to-r from-violet-600 to-pink-600 hover:from-violet-500 hover:to-pink-500 text-white font-semibold text-sm shadow-lg shadow-violet-500/25 cursor-pointer disabled:opacity-60 flex items-center justify-center gap-2"
+            className={`w-full min-h-[44px] py-3 rounded-xl font-semibold text-sm cursor-pointer disabled:opacity-60 flex items-center justify-center gap-2 ${
+              isRoyalBurgundy
+                ? "bg-[#6E1423] hover:bg-[#82192A] border border-[#C8A563]/70 text-[#FBF6EE] shadow-lg shadow-black/30"
+                : "bg-gradient-to-r from-violet-600 to-pink-600 hover:from-violet-500 hover:to-pink-500 text-white shadow-lg shadow-violet-500/25"
+            }`}
           >
             {submitting && <Loader2 className="w-4 h-4 animate-spin" />}
             {submitting ? t.updatingRsvp : t.submitRsvp}
           </button>
         </form>
+        )}
 
         {/* Wishes Wall Display */}
         {event.wishesWallEnabled && (
-          <div className="rounded-3xl bg-white/[0.03] border border-white/10 p-6 sm:p-8 space-y-4 print:hidden">
+          <div
+            className={`rounded-3xl p-6 sm:p-8 space-y-4 print:hidden ${
+              isRoyalBurgundy
+                ? "bg-[#2D0A12]/80 border border-[#C8A563]/35"
+                : "bg-white/[0.03] border border-white/10"
+            }`}
+          >
             <div className="flex items-center gap-2">
               <Heart className="w-5 h-5 text-pink-400" />
               <h2 className="text-xl font-bold">{t.wishesWallTitle}</h2>
