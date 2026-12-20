@@ -55,13 +55,13 @@ export default function Navbar() {
         <ul className="hidden md:flex items-center gap-1">
           {NAV_LINKS.map((link) => (
             <li key={link.label}>
-              <a
+              <Link
                 href={link.href}
-                id={`nav-link-${link.label.toLowerCase()}`}
+                id={`nav-link-${link.label.toLowerCase().replace(/\s+/g, "-")}`}
                 className="px-4 py-2 text-sm font-medium text-slate-400 hover:text-white rounded-lg hover:bg-white/5 transition-all duration-150"
               >
                 {link.label}
-              </a>
+              </Link>
             </li>
           ))}
         </ul>
@@ -139,15 +139,17 @@ export default function Navbar() {
       >
         <div className="bg-slate-950/95 backdrop-blur-xl border-b border-white/5 px-4 pb-6 pt-2 space-y-1">
           {NAV_LINKS.map((link) => (
-            <a
+            <Link
               key={link.label}
               href={link.href}
-              id={`mobile-nav-${link.label.toLowerCase()}`}
+              id={`mobile-nav-${link.label.toLowerCase().replace(/\s+/g, "-")}`}
               className="block px-4 py-3 text-sm font-medium text-slate-400 hover:text-white hover:bg-white/5 rounded-lg transition-all"
-              onClick={() => setIsOpen(false)}
+              onClick={() => {
+                setTimeout(() => setIsOpen(false), 150);
+              }}
             >
               {link.label}
-            </a>
+            </Link>
           ))}
           <div className="pt-3 flex flex-col gap-2">
             {session?.user ? (

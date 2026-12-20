@@ -98,7 +98,7 @@ export default function FeaturesSection() {
   return (
     <section
       id="features"
-      className="relative py-28 px-4 overflow-hidden bg-slate-950"
+      className="relative py-16 sm:py-28 px-4 overflow-hidden bg-slate-950 scroll-mt-20"
     >
       {/* Background accent */}
       <div className="absolute inset-0 bg-[radial-gradient(ellipse_70%_50%_at_50%_50%,rgba(99,60,220,0.07),transparent)]" />
