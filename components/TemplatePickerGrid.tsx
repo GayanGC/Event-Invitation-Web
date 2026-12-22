@@ -47,34 +47,87 @@ export default function TemplatePickerGrid({
               }`}
             >
               {/* Miniature Card Visual Swatch */}
-              {tpl.id === "royal-burgundy-kandyan" ? (
+              {tpl.assets ? (
                 <div
-                  className="relative h-24 w-full rounded-xl overflow-hidden flex flex-col items-center justify-center text-center mb-2.5"
+                  className="relative h-24 w-full rounded-xl overflow-hidden flex flex-col items-center justify-center text-center mb-2.5 p-2"
                   style={{
-                    background: "linear-gradient(180deg, #FBF6EE 0%, #F5ECDF 100%)",
-                    border: "1.5px solid #C8A563",
+                    background: tpl.bgGradient,
+                    border: `1.5px solid ${tpl.accentColor}`,
+                    color: tpl.textColor,
                   }}
                 >
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    src="/assets/templates/royal-burgundy/floral-top-left.webp"
-                    alt=""
-                    className="absolute top-0 left-0 w-10 h-auto pointer-events-none"
-                  />
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    src="/assets/templates/royal-burgundy/floral-bottom-right.webp"
-                    alt=""
-                    className="absolute bottom-0 right-0 w-10 h-auto pointer-events-none"
-                  />
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    src="/assets/templates/royal-burgundy/kandyan-couple.webp"
-                    alt={tpl.name}
-                    className="relative z-10 h-16 w-auto object-contain"
-                  />
+                  {tpl.assets.bgImage && (
+                    <>
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src={tpl.assets.bgImage}
+                        alt=""
+                        className="absolute inset-0 w-full h-full object-cover pointer-events-none opacity-45"
+                      />
+                      <div
+                        className="absolute inset-0 pointer-events-none"
+                        style={{
+                          background: tpl.isDark
+                            ? "rgba(9, 13, 22, 0.45)"
+                            : "rgba(255, 255, 255, 0.35)",
+                        }}
+                      />
+                    </>
+                  )}
+                  {tpl.assets.frame && (
+                    /* eslint-disable-next-line @next/next/no-img-element */
+                    <img
+                      src={tpl.assets.frame}
+                      alt=""
+                      className="absolute inset-1 w-[calc(100%-0.5rem)] h-[calc(100%-0.5rem)] object-contain pointer-events-none opacity-45"
+                    />
+                  )}
+                  {tpl.assets.topLeft && (
+                    /* eslint-disable-next-line @next/next/no-img-element */
+                    <img
+                      src={tpl.assets.topLeft}
+                      alt=""
+                      className="absolute top-0 left-0 w-10 h-auto object-contain pointer-events-none"
+                    />
+                  )}
+                  {tpl.assets.bottomRight && (
+                    /* eslint-disable-next-line @next/next/no-img-element */
+                    <img
+                      src={tpl.assets.bottomRight}
+                      alt=""
+                      className="absolute bottom-0 right-0 w-10 h-auto object-contain pointer-events-none"
+                    />
+                  )}
+                  {tpl.assets.centerpiece ? (
+                    /* eslint-disable-next-line @next/next/no-img-element */
+                    <img
+                      src={tpl.assets.centerpiece}
+                      alt={tpl.name}
+                      className="relative z-10 h-16 w-auto object-contain"
+                    />
+                  ) : (
+                    <div className="relative z-10 flex flex-col items-center justify-center px-5">
+                      <span
+                        className="text-[9px] uppercase tracking-[0.2em] font-semibold opacity-90"
+                        style={{ color: tpl.isDark ? tpl.accentColor : tpl.themeColor }}
+                      >
+                        {tpl.badge}
+                      </span>
+                      <span
+                        className={`text-sm font-bold leading-tight mt-0.5 ${
+                          tpl.fontStyle === "CALLIGRAPHY"
+                            ? "italic font-serif"
+                            : tpl.fontStyle === "ROYAL_SERIF"
+                            ? "font-serif"
+                            : "font-sans"
+                        }`}
+                      >
+                        {tpl.name.split(" ").slice(0, 2).join(" ")}
+                      </span>
+                    </div>
+                  )}
                   {isSelected && (
-                    <span className="absolute top-1.5 right-1.5 z-20 w-5 h-5 rounded-full bg-[#6E1423] text-white flex items-center justify-center shadow">
+                    <span className="absolute top-1.5 right-1.5 z-20 w-5 h-5 rounded-full bg-violet-600 text-white flex items-center justify-center shadow">
                       <Check className="w-3 h-3" />
                     </span>
                   )}

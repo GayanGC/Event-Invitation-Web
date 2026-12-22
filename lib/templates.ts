@@ -6,6 +6,16 @@ import type {
   ThemePreset,
 } from "@/models/WeddingEvent";
 
+export interface TemplateAssets {
+  bgImage?: string;
+  curtain?: string;
+  topLeft?: string;
+  bottomRight?: string;
+  frame?: string;
+  centerpiece?: string;
+  seal?: string;
+}
+
 export interface CuratedTemplate {
   id: string;
   name: string;
@@ -22,6 +32,7 @@ export interface CuratedTemplate {
   accentColor: string;
   textColor: string;
   isDark: boolean;
+  assets?: TemplateAssets;
 }
 
 export const CURATED_TEMPLATES: CuratedTemplate[] = [
@@ -42,6 +53,12 @@ export const CURATED_TEMPLATES: CuratedTemplate[] = [
     accentColor: "#B88E4A",
     textColor: "#2B0610",
     isDark: false,
+    assets: {
+      curtain: "/assets/templates/royal-burgundy/velvet-curtain.webp",
+      topLeft: "/assets/templates/royal-burgundy/floral-top-left.webp",
+      bottomRight: "/assets/templates/royal-burgundy/floral-bottom-right.webp",
+      centerpiece: "/assets/templates/royal-burgundy/kandyan-couple.webp",
+    },
   },
   {
     id: "wedding-udarata-poruwa",
@@ -59,6 +76,11 @@ export const CURATED_TEMPLATES: CuratedTemplate[] = [
     accentColor: "#d97706",
     textColor: "#451a03",
     isDark: false,
+    assets: {
+      centerpiece: "/assets/templates/udarata-poruwa/pahana-lamp.webp",
+      // bottomRight floral-bottom-right.webp is optional until asset is added
+      bottomRight: undefined,
+    },
   },
   {
     id: "wedding-blush-garden",
@@ -76,6 +98,12 @@ export const CURATED_TEMPLATES: CuratedTemplate[] = [
     accentColor: "#d4af37",
     textColor: "#4c0519",
     isDark: false,
+    assets: {
+      topLeft: "/assets/templates/blush-garden/floral-top-left.webp",
+      bottomRight: "/assets/templates/blush-garden/floral-bottom-right.webp",
+      frame: "/assets/templates/blush-garden/botanical-oval-frame.webp",
+      seal: "/assets/templates/blush-garden/wax-seal.webp",
+    },
   },
   {
     id: "wedding-emerald-noir",
@@ -93,6 +121,10 @@ export const CURATED_TEMPLATES: CuratedTemplate[] = [
     accentColor: "#d4af37",
     textColor: "#fefce8",
     isDark: true,
+    assets: {
+      topLeft: "/assets/templates/emerald-noir/floral-top-left.webp",
+      bottomRight: undefined,
+    },
   },
 
   // ── 3 Party Templates ───────────────────────────────────────────────
@@ -112,6 +144,11 @@ export const CURATED_TEMPLATES: CuratedTemplate[] = [
     accentColor: "#f472b6",
     textColor: "#ffffff",
     isDark: true,
+    assets: {
+      bgImage: "/assets/templates/neon-velvet/velvet-curtain.webp",
+      bottomRight:
+        "/assets/templates/neon-velvet/botanical-corner-bottom-right.webp",
+    },
   },
   {
     id: "party-champagne-soiree",
@@ -129,6 +166,11 @@ export const CURATED_TEMPLATES: CuratedTemplate[] = [
     accentColor: "#eab308",
     textColor: "#1c1917",
     isDark: false,
+    assets: {
+      centerpiece: "/assets/templates/champagne-soiree/champagne-coupes.webp",
+      topLeft: "/assets/templates/champagne-soiree/corner-top-left.webp",
+      bottomRight: "/assets/templates/champagne-soiree/corner-bottom-right.webp",
+    },
   },
   {
     id: "party-obsidian-toast",
@@ -146,6 +188,10 @@ export const CURATED_TEMPLATES: CuratedTemplate[] = [
     accentColor: "#d4af37",
     textColor: "#fefce8",
     isDark: true,
+    assets: {
+      frame: "/assets/templates/obsidian-toast/art-deco-frame.webp",
+      bgImage: "/assets/templates/obsidian-toast/charcoal-paper-bg.webp",
+    },
   },
 
   // ── 3 Get-Together Templates ────────────────────────────────────────

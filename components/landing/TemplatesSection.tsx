@@ -51,32 +51,85 @@ export default function TemplatesSection() {
               className="group rounded-2xl bg-white/[0.03] border border-white/10 hover:border-violet-500/40 p-4 flex flex-col justify-between transition-all duration-300"
             >
               <div>
-                {tpl.id === "royal-burgundy-kandyan" ? (
+                {tpl.assets ? (
                   <div
-                    className="relative h-40 w-full rounded-xl overflow-hidden flex flex-col items-center justify-center text-center mb-4"
+                    className="relative h-40 w-full rounded-xl overflow-hidden flex flex-col items-center justify-center text-center mb-4 p-4"
                     style={{
-                      background: "linear-gradient(180deg, #FBF6EE 0%, #F5ECDF 100%)",
-                      border: "1.5px solid #C8A563",
+                      background: tpl.bgGradient,
+                      border: `1.5px solid ${tpl.accentColor}`,
+                      color: tpl.textColor,
                     }}
                   >
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img
-                      src="/assets/templates/royal-burgundy/floral-top-left.webp"
-                      alt=""
-                      className="absolute top-0 left-0 w-16 h-auto pointer-events-none"
-                    />
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img
-                      src="/assets/templates/royal-burgundy/floral-bottom-right.webp"
-                      alt=""
-                      className="absolute bottom-0 right-0 w-16 h-auto pointer-events-none"
-                    />
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img
-                      src="/assets/templates/royal-burgundy/kandyan-couple.webp"
-                      alt={tpl.name}
-                      className="relative z-10 h-28 w-auto object-contain"
-                    />
+                    {tpl.assets.bgImage && (
+                      <>
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img
+                          src={tpl.assets.bgImage}
+                          alt=""
+                          className="absolute inset-0 w-full h-full object-cover pointer-events-none opacity-45"
+                        />
+                        <div
+                          className="absolute inset-0 pointer-events-none"
+                          style={{
+                            background: tpl.isDark
+                              ? "rgba(9, 13, 22, 0.45)"
+                              : "rgba(255, 255, 255, 0.35)",
+                          }}
+                        />
+                      </>
+                    )}
+                    {tpl.assets.frame && (
+                      /* eslint-disable-next-line @next/next/no-img-element */
+                      <img
+                        src={tpl.assets.frame}
+                        alt=""
+                        className="absolute inset-1.5 w-[calc(100%-0.75rem)] h-[calc(100%-0.75rem)] object-contain pointer-events-none opacity-45"
+                      />
+                    )}
+                    {tpl.assets.topLeft && (
+                      /* eslint-disable-next-line @next/next/no-img-element */
+                      <img
+                        src={tpl.assets.topLeft}
+                        alt=""
+                        className="absolute top-0 left-0 w-16 h-auto object-contain pointer-events-none"
+                      />
+                    )}
+                    {tpl.assets.bottomRight && (
+                      /* eslint-disable-next-line @next/next/no-img-element */
+                      <img
+                        src={tpl.assets.bottomRight}
+                        alt=""
+                        className="absolute bottom-0 right-0 w-16 h-auto object-contain pointer-events-none"
+                      />
+                    )}
+                    {tpl.assets.centerpiece ? (
+                      /* eslint-disable-next-line @next/next/no-img-element */
+                      <img
+                        src={tpl.assets.centerpiece}
+                        alt={tpl.name}
+                        className="relative z-10 h-28 w-auto object-contain"
+                      />
+                    ) : (
+                      <div className="relative z-10 flex flex-col items-center justify-center px-7">
+                        <span
+                          className="text-[10px] uppercase tracking-[0.22em] font-semibold"
+                          style={{ color: tpl.isDark ? tpl.accentColor : tpl.themeColor }}
+                        >
+                          {CATEGORY_LABEL[tpl.eventType]} • {tpl.badge}
+                        </span>
+                        <p
+                          className={`text-xl font-bold mt-1.5 leading-snug ${
+                            tpl.fontStyle === "CALLIGRAPHY"
+                              ? "italic font-serif"
+                              : tpl.fontStyle === "ROYAL_SERIF"
+                              ? "font-serif"
+                              : "font-sans"
+                          }`}
+                        >
+                          {tpl.name}
+                        </p>
+                      </div>
+                    )}
                   </div>
                 ) : (
                 <div

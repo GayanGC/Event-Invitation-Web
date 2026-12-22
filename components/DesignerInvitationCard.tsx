@@ -22,6 +22,7 @@ import type {
   ThemePreset,
 } from "@/models/WeddingEvent";
 import { applyCustomColors, resolveThemeConfig } from "@/lib/themes";
+import { getTemplateById } from "@/lib/templates";
 import { CATEGORY_DEFAULTS, TRANSLATIONS } from "@/lib/i18n";
 import { AmbientAudioPlayer } from "@/lib/ambientAudio";
 import VelvetCurtainReveal from "@/components/VelvetCurtainReveal";
@@ -430,6 +431,7 @@ export default function DesignerInvitationCard({
 
   const isRoyalBurgundy = event.templateId === "royal-burgundy-kandyan";
   const isRoyalBurgundyCurtain = !isOpened && !printMode && isRoyalBurgundy;
+  const templateAssets = getTemplateById(event.templateId)?.assets;
 
   if (isRoyalBurgundy) {
     if (isRoyalBurgundyCurtain && fullScreenCurtain) {
@@ -527,6 +529,28 @@ export default function DesignerInvitationCard({
         </>
       )}
 
+      {/* Template Background Image + Contrast Scrim */}
+      {templateAssets?.bgImage && (
+        <>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src={templateAssets.bgImage}
+            alt=""
+            aria-hidden="true"
+            className="absolute inset-0 w-full h-full object-cover pointer-events-none select-none opacity-35"
+          />
+          <div
+            aria-hidden="true"
+            className="absolute inset-0 pointer-events-none"
+            style={{
+              background: theme.isDark
+                ? "rgba(9, 13, 22, 0.45)"
+                : "rgba(255, 255, 255, 0.45)",
+            }}
+          />
+        </>
+      )}
+
       {/* Subtle Silk Paper Depth Overlay */}
       <div
         className="absolute inset-0 pointer-events-none opacity-25"
@@ -538,18 +562,53 @@ export default function DesignerInvitationCard({
 
       {/* Ornate Double Metallic Foil Inner Frame */}
       <div
-        className={`m-2.5 sm:m-4 rounded-2xl p-4 sm:p-6 md:p-9 relative z-10 ${
-          isWatermarked ? "print:hidden" : ""
-        }`}
+        className={`m-2.5 sm:m-4 rounded-2xl relative z-10 overflow-hidden ${
+          templateAssets?.frame
+            ? "px-8 py-8 sm:px-14 sm:py-12"
+            : "p-4 sm:p-6 md:p-9"
+        } ${isWatermarked ? "print:hidden" : ""}`}
         style={{
           border: `1.5px solid ${theme.innerBorder}99`,
           boxShadow: `inset 0 0 0 4px transparent, inset 0 0 0 5px ${theme.innerBorder}33`,
         }}
       >
-        <CornerArtwork frameStyle={frameStyle} accentColor={theme.innerBorder} position="tl" />
-        <CornerArtwork frameStyle={frameStyle} accentColor={theme.innerBorder} position="tr" />
-        <CornerArtwork frameStyle={frameStyle} accentColor={theme.innerBorder} position="bl" />
-        <CornerArtwork frameStyle={frameStyle} accentColor={theme.innerBorder} position="br" />
+        {templateAssets?.frame && (
+          /* eslint-disable-next-line @next/next/no-img-element */
+          <img
+            src={templateAssets.frame}
+            alt=""
+            aria-hidden="true"
+            className="absolute inset-1 w-[calc(100%-0.5rem)] h-[calc(100%-0.5rem)] object-contain pointer-events-none select-none z-0 opacity-40"
+          />
+        )}
+        {templateAssets?.topLeft ? (
+          /* eslint-disable-next-line @next/next/no-img-element */
+          <img
+            src={templateAssets.topLeft}
+            alt=""
+            aria-hidden="true"
+            className="absolute top-0 left-0 w-24 sm:w-32 h-auto object-contain pointer-events-none select-none z-0 opacity-90"
+          />
+        ) : (
+          <CornerArtwork frameStyle={frameStyle} accentColor={theme.innerBorder} position="tl" />
+        )}
+        {!templateAssets?.topLeft && !templateAssets?.bottomRight && (
+          <>
+            <CornerArtwork frameStyle={frameStyle} accentColor={theme.innerBorder} position="tr" />
+            <CornerArtwork frameStyle={frameStyle} accentColor={theme.innerBorder} position="bl" />
+          </>
+        )}
+        {templateAssets?.bottomRight ? (
+          /* eslint-disable-next-line @next/next/no-img-element */
+          <img
+            src={templateAssets.bottomRight}
+            alt=""
+            aria-hidden="true"
+            className="absolute bottom-0 right-0 w-24 sm:w-32 h-auto object-contain pointer-events-none select-none z-0 opacity-90"
+          />
+        ) : (
+          <CornerArtwork frameStyle={frameStyle} accentColor={theme.innerBorder} position="br" />
+        )}
 
         {/* Floating Ambient Music Toggle */}
         {!printMode && event.musicMood && event.musicMood !== "NONE" && (
@@ -631,26 +690,42 @@ export default function DesignerInvitationCard({
               {formattedDate}
             </p>
 
-            {/* 3D Monogram Wax Seal */}
+            {/* 3D Monogram Wax Seal or Template Seal Image */}
             <div className="pt-4 pb-2 flex flex-col items-center gap-4">
-              <button
-                type="button"
-                onClick={handleOpenEnvelope}
-                className="group relative w-24 h-24 rounded-full flex items-center justify-center shadow-xl transition-transform duration-300 hover:scale-105 cursor-pointer"
-                style={{
-                  background: theme.sealBg,
-                  border: `3px solid ${theme.sealBorder}`,
-                  boxShadow:
-                    "0 14px 30px rgba(0,0,0,0.38), inset 0 2px 8px rgba(255,255,255,0.3)",
-                }}
-              >
-                <span
-                  className="text-xl font-bold tracking-wider font-[family-name:var(--font-serif-editorial)]"
-                  style={{ color: theme.sealBorder }}
+              {templateAssets?.seal ? (
+                <button
+                  type="button"
+                  onClick={handleOpenEnvelope}
+                  aria-label={t.tapToOpen}
+                  className="group relative w-24 h-24 flex items-center justify-center transition-transform duration-300 hover:scale-105 cursor-pointer"
                 >
-                  {initials}
-                </span>
-              </button>
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={templateAssets.seal}
+                    alt="Wax Seal"
+                    className="w-full h-full object-contain drop-shadow-[0_12px_24px_rgba(0,0,0,0.35)]"
+                  />
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  onClick={handleOpenEnvelope}
+                  className="group relative w-24 h-24 rounded-full flex items-center justify-center shadow-xl transition-transform duration-300 hover:scale-105 cursor-pointer"
+                  style={{
+                    background: theme.sealBg,
+                    border: `3px solid ${theme.sealBorder}`,
+                    boxShadow:
+                      "0 14px 30px rgba(0,0,0,0.38), inset 0 2px 8px rgba(255,255,255,0.3)",
+                  }}
+                >
+                  <span
+                    className="text-xl font-bold tracking-wider font-[family-name:var(--font-serif-editorial)]"
+                    style={{ color: theme.sealBorder }}
+                  >
+                    {initials}
+                  </span>
+                </button>
+              )}
 
               <button
                 type="button"
@@ -690,8 +765,8 @@ export default function DesignerInvitationCard({
               </p>
             )}
 
-            {/* Double-Rimmed Gold Arch Photo / Vector Artwork Frame */}
-            {(event.coverImage || illustration !== "NONE") && (
+            {/* Centerpiece: Uploaded Photo, Template Centerpiece, or Vector Artwork */}
+            {event.coverImage ? (
               <div
                 className="w-44 h-52 mx-auto rounded-t-full rounded-b-xl p-1.5 shadow-lg"
                 style={{
@@ -705,31 +780,51 @@ export default function DesignerInvitationCard({
                   className="w-full h-full rounded-t-full rounded-b-lg overflow-hidden flex items-center justify-center relative"
                   style={{ border: `1px solid ${theme.innerBorder}88` }}
                 >
-                  {event.coverImage ? (
-                    <>
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img
-                        src={event.coverImage}
-                        alt={event.title}
-                        className="w-full h-full object-cover"
-                      />
-                      <div className="absolute inset-0 bg-gradient-to-t from-black/25 via-transparent to-transparent pointer-events-none" />
-                    </>
-                  ) : (
-                    <LuxuryVectorIllustration
-                      type={
-                        illustration as Exclude<
-                          IllustrationType,
-                          "AUTO" | "NONE"
-                        >
-                      }
-                      accentColor={theme.innerBorder}
-                      secondaryColor={theme.themeColor}
-                    />
-                  )}
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={event.coverImage}
+                    alt={event.title}
+                    className="w-full h-full object-cover"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/25 via-transparent to-transparent pointer-events-none" />
                 </div>
               </div>
-            )}
+            ) : templateAssets?.centerpiece ? (
+              <div className="my-2 flex items-center justify-center">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={templateAssets.centerpiece}
+                  alt={event.title || "Event centerpiece"}
+                  className="w-44 sm:w-52 h-52 mx-auto object-contain drop-shadow-md"
+                />
+              </div>
+            ) : illustration !== "NONE" ? (
+              <div
+                className="w-44 h-52 mx-auto rounded-t-full rounded-b-xl p-1.5 shadow-lg"
+                style={{
+                  border: `2px solid ${theme.innerBorder}`,
+                  backgroundColor: theme.isDark
+                    ? "rgba(255,255,255,0.03)"
+                    : "rgba(255,255,255,0.65)",
+                }}
+              >
+                <div
+                  className="w-full h-full rounded-t-full rounded-b-lg overflow-hidden flex items-center justify-center relative"
+                  style={{ border: `1px solid ${theme.innerBorder}88` }}
+                >
+                  <LuxuryVectorIllustration
+                    type={
+                      illustration as Exclude<
+                        IllustrationType,
+                        "AUTO" | "NONE"
+                      >
+                    }
+                    accentColor={theme.innerBorder}
+                    secondaryColor={theme.themeColor}
+                  />
+                </div>
+              </div>
+            ) : null}
 
             {/* Names / Title */}
             {eventType === "WEDDING" ? (
