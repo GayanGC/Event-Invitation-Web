@@ -87,7 +87,7 @@ export default function TemplatePickerGrid({
                     <img
                       src={tpl.assets.topLeft}
                       alt=""
-                      className="absolute top-0 left-0 w-10 h-auto object-contain pointer-events-none"
+                      className="absolute -top-0.5 -left-0.5 w-8 max-h-9 h-auto object-contain pointer-events-none opacity-85"
                     />
                   )}
                   {tpl.assets.bottomRight && (
@@ -95,7 +95,7 @@ export default function TemplatePickerGrid({
                     <img
                       src={tpl.assets.bottomRight}
                       alt=""
-                      className="absolute bottom-0 right-0 w-10 h-auto object-contain pointer-events-none"
+                      className="absolute -bottom-0.5 -right-0.5 w-8 max-h-9 h-auto object-contain pointer-events-none opacity-85"
                     />
                   )}
                   {tpl.assets.centerpiece ? (
@@ -106,7 +106,7 @@ export default function TemplatePickerGrid({
                       className="relative z-10 h-16 w-auto object-contain"
                     />
                   ) : (
-                    <div className="relative z-10 flex flex-col items-center justify-center px-5">
+                    <div className="relative z-10 flex flex-col items-center justify-center px-7">
                       <span
                         className="text-[9px] uppercase tracking-[0.2em] font-semibold opacity-90"
                         style={{ color: tpl.isDark ? tpl.accentColor : tpl.themeColor }}

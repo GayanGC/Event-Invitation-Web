@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { useSession, signIn } from "next-auth/react";
 import Link from "next/link";
@@ -47,11 +47,13 @@ export default function PublicCreateCardPage() {
   const [hostName, setHostName] = useState("Perera & Silva Families");
   const [brideName, setBrideName] = useState("Dilini");
   const [groomName, setGroomName] = useState("Kavinda");
-  const [eventDate, setEventDate] = useState(() => {
+  const [eventDate, setEventDate] = useState("");
+
+  useEffect(() => {
     const d = new Date();
     d.setDate(d.getDate() + 45);
-    return d.toISOString().split("T")[0];
-  });
+    setEventDate(d.toISOString().split("T")[0]);
+  }, []);
   const [eventTime, setEventTime] = useState("10:30 AM");
   const [venueName, setVenueName] = useState("Shangri-La Colombo");
   const venueAddress = "1 Galle Face, Colombo 02";

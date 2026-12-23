@@ -69,6 +69,7 @@ export default function VelvetCurtainReveal({
           year: "numeric",
           month: "long",
           day: "numeric",
+          timeZone: "UTC",
         })
         .toUpperCase()
     : "DATE TO BE ANNOUNCED";

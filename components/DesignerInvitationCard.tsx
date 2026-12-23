@@ -367,10 +367,14 @@ export default function DesignerInvitationCard({
   const message = event.customMessage?.[lang]?.trim() || fallbackMsg;
   const initials = getInitials(event);
   const illustration = resolveIllustration(eventType, event.illustrationType);
-  const countdown = getCountdownLabel(event.eventDate);
+  const [countdown, setCountdown] = useState<string | null>(null);
 
   const playerRef = useRef<AmbientAudioPlayer | null>(null);
   const [musicPlaying, setMusicPlaying] = useState(false);
+
+  useEffect(() => {
+    setCountdown(getCountdownLabel(event.eventDate));
+  }, [event.eventDate]);
 
   useEffect(() => {
     return () => {
@@ -426,6 +430,7 @@ export default function DesignerInvitationCard({
         year: "numeric",
         month: "long",
         day: "numeric",
+        timeZone: "UTC",
       })
     : "Date TBD";
 
@@ -563,8 +568,10 @@ export default function DesignerInvitationCard({
       {/* Ornate Double Metallic Foil Inner Frame */}
       <div
         className={`m-2.5 sm:m-4 rounded-2xl relative z-10 overflow-hidden ${
-          templateAssets?.frame
-            ? "px-8 py-8 sm:px-14 sm:py-12"
+          templateAssets?.frame ||
+          templateAssets?.topLeft ||
+          templateAssets?.bottomRight
+            ? "px-7 py-9 sm:px-14 sm:py-12"
             : "p-4 sm:p-6 md:p-9"
         } ${isWatermarked ? "print:hidden" : ""}`}
         style={{
@@ -587,7 +594,7 @@ export default function DesignerInvitationCard({
             src={templateAssets.topLeft}
             alt=""
             aria-hidden="true"
-            className="absolute top-0 left-0 w-24 sm:w-32 h-auto object-contain pointer-events-none select-none z-0 opacity-90"
+            className="absolute -top-1 -left-1 w-20 sm:w-28 h-auto object-contain pointer-events-none select-none z-0 opacity-85"
           />
         ) : (
           <CornerArtwork frameStyle={frameStyle} accentColor={theme.innerBorder} position="tl" />
@@ -604,7 +611,7 @@ export default function DesignerInvitationCard({
             src={templateAssets.bottomRight}
             alt=""
             aria-hidden="true"
-            className="absolute bottom-0 right-0 w-24 sm:w-32 h-auto object-contain pointer-events-none select-none z-0 opacity-90"
+            className="absolute -bottom-1 -right-1 w-20 sm:w-28 h-auto object-contain pointer-events-none select-none z-0 opacity-85"
           />
         ) : (
           <CornerArtwork frameStyle={frameStyle} accentColor={theme.innerBorder} position="br" />
@@ -636,11 +643,22 @@ export default function DesignerInvitationCard({
 
         {!isOpened ? (
           /* ─── SEALED ENVELOPE COVER ─── */
-          <div className="py-8 sm:py-12 text-center space-y-6">
+          <div
+            className={`relative z-10 text-center space-y-6 ${
+              templateAssets?.frame || templateAssets?.topLeft
+                ? "pt-10 pb-8 sm:pt-14 sm:pb-12 px-2 sm:px-6"
+                : "py-8 sm:py-12"
+            }`}
+          >
             <div
-              className="inline-block px-4 py-1.5 rounded-full text-xs font-semibold uppercase tracking-[0.2em]"
+              className="inline-block px-4 py-1.5 rounded-full text-xs font-semibold uppercase tracking-[0.2em] backdrop-blur-sm shadow-sm"
               style={{
-                backgroundColor: theme.ribbonBg,
+                backgroundColor:
+                  templateAssets?.frame || templateAssets?.topLeft
+                    ? theme.isDark
+                      ? "rgba(9, 13, 22, 0.72)"
+                      : "rgba(255, 255, 255, 0.88)"
+                    : theme.ribbonBg,
                 color: theme.ribbonText,
                 border: `1px solid ${theme.innerBorder}66`,
               }}
@@ -648,12 +666,27 @@ export default function DesignerInvitationCard({
               {t.anInvitationFor} • {guestName}
             </div>
 
-            <p
-              className="text-xs uppercase tracking-[0.25em] font-semibold"
-              style={{ color: theme.textSecondary }}
-            >
-              {categoryHeader}
-            </p>
+            <div>
+              <p
+                className={`text-xs uppercase tracking-[0.25em] font-semibold ${
+                  templateAssets?.frame || templateAssets?.topLeft
+                    ? "inline-block px-3.5 py-1 rounded-full backdrop-blur-sm"
+                    : ""
+                }`}
+                style={{
+                  color: theme.textSecondary,
+                  ...(templateAssets?.frame || templateAssets?.topLeft
+                    ? {
+                        backgroundColor: theme.isDark
+                          ? "rgba(9, 13, 22, 0.55)"
+                          : "rgba(255, 255, 255, 0.82)",
+                      }
+                    : {}),
+                }}
+              >
+                {categoryHeader}
+              </p>
+            </div>
 
             {eventType === "WEDDING" ? (
               <h1

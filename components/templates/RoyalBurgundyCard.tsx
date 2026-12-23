@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import { MapPin } from "lucide-react";
 import type { SupportedLanguage } from "@/models/WeddingEvent";
 import { TRANSLATIONS } from "@/lib/i18n";
@@ -85,15 +86,22 @@ export default function RoyalBurgundyCard({
   const parsedDate = event.eventDate ? new Date(event.eventDate) : null;
   const validDate = parsedDate && !Number.isNaN(parsedDate.getTime());
   const weekday = validDate
-    ? parsedDate.toLocaleDateString("en-US", { weekday: "long" }).toUpperCase()
+    ? parsedDate
+        .toLocaleDateString("en-US", { weekday: "long", timeZone: "UTC" })
+        .toUpperCase()
     : "SATURDAY";
-  const dayNum = validDate ? parsedDate.getDate() : "14";
+  const dayNum = validDate ? parsedDate.getUTCDate() : "14";
   const monthUpper = validDate
-    ? parsedDate.toLocaleDateString("en-US", { month: "long" }).toUpperCase()
+    ? parsedDate
+        .toLocaleDateString("en-US", { month: "long", timeZone: "UTC" })
+        .toUpperCase()
     : "DECEMBER";
-  const yearNum = validDate ? parsedDate.getFullYear() : "2026";
+  const yearNum = validDate ? parsedDate.getUTCFullYear() : "2026";
 
-  const countdownLine = !printMode ? getCountdownLine(event.eventDate) : null;
+  const [countdownLine, setCountdownLine] = useState<string | null>(null);
+  useEffect(() => {
+    setCountdownLine(!printMode ? getCountdownLine(event.eventDate) : null);
+  }, [printMode, event.eventDate]);
   const photoUrl = event.coverPhotoUrl?.trim() || event.coverImage?.trim() || "";
 
   const langBodyFont =
