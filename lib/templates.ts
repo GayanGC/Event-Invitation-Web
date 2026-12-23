@@ -78,8 +78,7 @@ export const CURATED_TEMPLATES: CuratedTemplate[] = [
     isDark: false,
     assets: {
       centerpiece: "/assets/templates/udarata-poruwa/pahana-lamp.webp",
-      // bottomRight floral-bottom-right.webp is optional until asset is added
-      bottomRight: undefined,
+      bottomRight: "/assets/templates/udarata-poruwa/floral-bottom-right.webp",
     },
   },
   {
@@ -123,7 +122,7 @@ export const CURATED_TEMPLATES: CuratedTemplate[] = [
     isDark: true,
     assets: {
       topLeft: "/assets/templates/emerald-noir/floral-top-left.webp",
-      bottomRight: undefined,
+      bottomRight: "/assets/templates/emerald-noir/floral-bottom-right.webp",
     },
   },
 
@@ -211,6 +210,12 @@ export const CURATED_TEMPLATES: CuratedTemplate[] = [
     accentColor: "#b45309",
     textColor: "#14532d",
     isDark: false,
+    assets: {
+      topLeft: "/assets/templates/reunion-botanical-garden/floral-top-left.webp",
+      bottomRight:
+        "/assets/templates/reunion-botanical-garden/floral-bottom-right.webp",
+      frame: "/assets/templates/reunion-botanical-garden/crest-frame.webp",
+    },
   },
   {
     id: "reunion-heritage-navy",
@@ -228,6 +233,10 @@ export const CURATED_TEMPLATES: CuratedTemplate[] = [
     accentColor: "#d4af37",
     textColor: "#f8fafc",
     isDark: true,
+    assets: {
+      bgImage: "/assets/templates/reunion-heritage-navy/navy-paper-bg.webp",
+      frame: "/assets/templates/reunion-heritage-navy/gold-crest-border.webp",
+    },
   },
   {
     id: "reunion-champagne-brunch",
@@ -245,6 +254,9 @@ export const CURATED_TEMPLATES: CuratedTemplate[] = [
     accentColor: "#d4af37",
     textColor: "#1c1917",
     isDark: false,
+    assets: {
+      seal: "/assets/templates/reunion-champagne-brunch/wax-seal.webp",
+    },
   },
 ];
 
