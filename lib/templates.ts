@@ -255,6 +255,7 @@ export const CURATED_TEMPLATES: CuratedTemplate[] = [
     textColor: "#1c1917",
     isDark: false,
     assets: {
+      frame: "/assets/templates/reunion-champagne-brunch/brunch-corners.webp",
       seal: "/assets/templates/reunion-champagne-brunch/wax-seal.webp",
     },
   },
