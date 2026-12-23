@@ -108,6 +108,60 @@ export default function Footer() {
             <span>for event creators worldwide</span>
           </div>
         </div>
+
+        {/* KINSHIP 27 attribution & contact row */}
+        <div className="border-t border-white/5 mt-6 pt-5 flex flex-col sm:flex-row flex-wrap items-center justify-between gap-x-6 gap-y-2 text-xs text-slate-400">
+          <div className="flex flex-wrap items-center justify-center sm:justify-start gap-x-2 gap-y-1">
+            <span>
+              Crafted by{" "}
+              <a
+                href="https://kinship27.vercel.app/"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-medium text-slate-300 hover:text-white underline underline-offset-4 decoration-white/20 hover:decoration-white/60 transition-colors"
+              >
+                KINSHIP 27
+              </a>
+            </span>
+            <span aria-hidden="true" className="text-slate-600">
+              •
+            </span>
+            <span>Gayan Chanuka</span>
+            <span aria-hidden="true" className="text-slate-600">
+              •
+            </span>
+            <span>Sri Lanka</span>
+          </div>
+
+          <div className="flex flex-wrap items-center justify-center sm:justify-end gap-x-4 gap-y-1">
+            <a
+              href="mailto:contactkinship27@gmail.com"
+              className="hover:text-slate-200 transition-colors"
+            >
+              contactkinship27@gmail.com
+            </a>
+            <span aria-hidden="true" className="text-slate-600">
+              •
+            </span>
+            <span className="inline-flex items-center gap-1.5">
+              <a
+                href="tel:0760126663"
+                className="hover:text-slate-200 transition-colors"
+              >
+                0760126663
+              </a>
+              <span className="text-slate-600">/</span>
+              <a
+                href="https://wa.me/94760126663"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="hover:text-slate-200 transition-colors"
+              >
+                WhatsApp
+              </a>
+            </span>
+          </div>
+        </div>
       </div>
     </footer>
   );
