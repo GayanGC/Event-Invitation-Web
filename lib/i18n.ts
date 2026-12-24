@@ -14,9 +14,9 @@ export const CATEGORY_DEFAULTS: Record<
       ta: "திருமண அழைப்பிதழ்",
     },
     message: {
-      en: "Together with their families — request the pleasure of your company at their marriage.",
-      si: "අපගේ දෙමාපියන්ගේ ආශිර්වාදය මැද පැවැත්වෙන අපගේ විවාහ මංගල උත්සවයට ඔබ සැමට ගෞරවයෙන් ආරාධනා කරමු.",
-      ta: "எங்கள் குடும்பத்தினரின் ஆசீர்வாதத்துடன் நடைபெறும் எங்கள் திருமண விழாவில் கலந்து கொள்ள அன்புடன் அழைக்கிறோம்.",
+      en: "With joyful hearts, we invite you to share in our wedding celebration as we begin our life together.",
+      si: "දෙපාර්ශවයේම ආශිර්වාදයෙන් පැවැත්වෙන අපගේ විවාහ මංගල උත්සවයට ඔබ සැමට සෙනෙහසින් ආරාධනා කරමු.",
+      ta: "இருவீட்டாரின் நல்லாசியுடன் நடைபெறும் எங்கள் திருமண விழாவில் கலந்துகொண்டு வாழ்த்த அன்புடன் அழைக்கிறோம்.",
     },
   },
   PARTY: {
@@ -26,9 +26,9 @@ export const CATEGORY_DEFAULTS: Record<
       ta: "கொண்டாட்ட அழைப்பிதழ்",
     },
     message: {
-      en: "You're Invited to an Unforgettable Celebration — join us for music, laughter, and great company.",
-      si: "අමතක නොවන සුන්දර සාදයකට සහභාගී වීමට ඔබට සතුටින් ආරාධනා කරමු.",
-      ta: "மறக்க முடியாத இனிய கொண்டாட்டத்தில் எங்களுடன் இணைய அன்புடன் அழைக்கிறோம்.",
+      en: "Join us for an evening of warm conversation, good music, and a toast to moments worth celebrating.",
+      si: "සතුට, සිනහව සහ සුන්දර මතකයන්ගෙන් පිරි සැඳෑවක් බෙදා ගැනීමට අප සමඟ එක්වන්න.",
+      ta: "இனிய உரையாடல்கள், இசை மற்றும் மகிழ்ச்சியான தருணங்களைப் பகிரும் மாலைப் பொழுதில் எங்களுடன் இணையுங்கள்.",
     },
   },
   GET_TOGETHER: {
@@ -38,9 +38,9 @@ export const CATEGORY_DEFAULTS: Record<
       ta: "சந்திப்பு அழைப்பிதழ்",
     },
     message: {
-      en: "Reconnecting & Making Memories — You're Invited to Our Get-Together.",
-      si: "පැරණි මතකයන් අලුත් කරමින් නව මතකයන් එක් කරන අපගේ සුහද හමුවට ඔබට ආරාධනා!",
-      ta: "பழைய நினைவுகளைப் புதுப்பித்து புதிய நினைவுகளை உருவாக்க எங்கள் சந்திப்பிற்கு அன்புடன் அழைக்கிறோம்.",
+      en: "It has been far too long—come gather with old friends, share stories, and make new memories together.",
+      si: "පැරණි මිතුදම් අලුත් කරමින් සුහද කතාබහක යෙදෙන්නට අපගේ සුහද හමුවට සෙනෙහසින් ආරාධනා!",
+      ta: "நீண்ட நாட்களுக்குப் பிறகு பழைய நட்புகளைப் புதுப்பித்து, இனிய நினைவுகளைப் பகிர்ந்து கொள்ள அன்புடன் அழைக்கிறோம்.",
     },
   },
 };

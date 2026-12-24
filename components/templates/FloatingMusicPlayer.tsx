@@ -66,7 +66,7 @@ export default function FloatingMusicPlayer({
         onClick={togglePlay}
         aria-label={playing ? "Pause wedding music" : "Play wedding music"}
         title={playing ? "Pause music" : "Play music"}
-        className="fixed bottom-24 right-4 sm:bottom-6 sm:right-6 z-40 w-11 h-11 rounded-full bg-[#2B080F]/95 border border-[#C8A563] shadow-lg shadow-black/50 flex items-center justify-center gap-[3px] cursor-pointer hover:bg-[#3A0C16] transition-colors print:hidden"
+        className="fixed bottom-[calc(5.25rem+env(safe-area-inset-bottom))] right-4 sm:bottom-6 sm:right-6 z-40 w-11 h-11 rounded-full bg-[#2B080F]/95 border border-[#C8A563] shadow-lg shadow-black/50 flex items-center justify-center gap-[3px] cursor-pointer hover:bg-[#3A0C16] transition-colors print:hidden"
       >
         <span
           className={`w-[2.5px] rounded-full bg-[#DFC487] ${

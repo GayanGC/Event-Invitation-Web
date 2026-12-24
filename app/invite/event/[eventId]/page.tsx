@@ -204,7 +204,7 @@ export default function PublicEventInvitePage({
 
   return (
     <div
-      className={`min-h-screen text-white pb-28 ${
+      className={`min-h-screen text-white pb-[calc(7rem+env(safe-area-inset-bottom))] ${
         isRoyalBurgundy ? "bg-[#23080D]" : "bg-slate-950"
       }`}
       style={
@@ -218,15 +218,15 @@ export default function PublicEventInvitePage({
     >
       {/* Top Language Switcher */}
       <div
-        className={`sticky top-0 z-30 backdrop-blur-md px-3 py-2.5 sm:px-4 sm:py-3 print:hidden ${
+        className={`sticky top-0 z-30 backdrop-blur-md px-3 pt-[max(0.625rem,env(safe-area-inset-top))] pb-2.5 sm:px-4 sm:py-3 print:hidden ${
           isRoyalBurgundy
-            ? "bg-[#23080D]/85 border-b border-[#C8A563]/25"
-            : "bg-slate-950/85 border-b border-white/10"
+            ? "bg-[#23080D]/90 border-b border-[#C8A563]/25"
+            : "bg-slate-950/90 border-b border-white/10"
         }`}
       >
-        <div className="max-w-3xl mx-auto flex items-center justify-between gap-2 min-w-0">
+        <div className="max-w-3xl mx-auto flex flex-wrap items-center justify-between gap-2 min-w-0">
           <div
-            className={`flex items-center gap-1.5 text-xs min-w-0 ${
+            className={`flex items-center gap-1.5 text-xs min-w-0 max-w-[44%] sm:max-w-[55%] ${
               isRoyalBurgundy ? "text-[#EBD7AC]/80 font-[family-name:var(--font-serif-editorial)]" : "text-slate-400"
             }`}
           >
@@ -235,7 +235,7 @@ export default function PublicEventInvitePage({
             )}
             <span className="truncate">{event.title}</span>
           </div>
-          <div className="flex items-center gap-2 sm:gap-3 shrink-0">
+          <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0 ml-auto">
             {(["en", "si", "ta"] as SupportedLanguage[]).map((code) => (
               <button
                 key={code}
@@ -243,12 +243,12 @@ export default function PublicEventInvitePage({
                 onClick={() => setLang(code)}
                 className={
                   isRoyalBurgundy
-                    ? `px-1.5 py-1 text-xs font-[family-name:var(--font-serif-editorial)] tracking-wide transition-colors cursor-pointer ${
+                    ? `px-2 py-1 text-xs font-[family-name:var(--font-serif-editorial)] tracking-wide transition-colors cursor-pointer whitespace-nowrap ${
                         lang === code
                           ? "text-[#F6E9C8] border-b border-[#C8A563] font-semibold"
                           : "text-[#EBD7AC]/65 hover:text-[#F6E9C8]"
                       }`
-                    : `px-2.5 py-1 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
+                    : `px-2.5 py-1 rounded-lg text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap ${
                         lang === code
                           ? "bg-violet-600 text-white"
                           : "bg-white/5 text-slate-300 hover:bg-white/10"
@@ -262,7 +262,7 @@ export default function PublicEventInvitePage({
         </div>
       </div>
 
-      <div className="max-w-3xl mx-auto px-3 py-4 sm:px-6 sm:py-8 space-y-6 sm:space-y-8 print:pt-4 print:bg-white">
+      <div className="max-w-3xl mx-auto px-3.5 pt-5 pb-4 sm:px-6 sm:py-8 space-y-6 sm:space-y-8 print:pt-4 print:bg-white">
         {isRoyalBurgundy && envelopeOpened && (
           <>
             <RosePetalsOverlay />
@@ -345,8 +345,9 @@ export default function PublicEventInvitePage({
             {/* Public Ultra-Compact RSVP Form */}
             {!createdInvite ? (
               <form
+                id="rsvp-form"
                 onSubmit={handleSubmit}
-                className="rounded-3xl bg-white/[0.03] border border-white/10 p-5 sm:p-6 space-y-4 print:hidden"
+                className="rounded-3xl bg-white/[0.03] border border-white/10 p-5 sm:p-6 space-y-4 print:hidden scroll-mt-24"
               >
                 <div>
                   <h2 className="text-lg font-bold text-white">

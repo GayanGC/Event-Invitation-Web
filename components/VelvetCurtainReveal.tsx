@@ -255,7 +255,7 @@ export default function VelvetCurtainReveal({
 
       {/* Center Cover Typography (fades out over 250ms on open) */}
       <div
-        className="relative z-30 flex flex-col items-center justify-center text-center min-h-[520px] sm:min-h-[580px] px-6 py-12"
+        className="relative z-30 flex flex-col items-center justify-center text-center min-h-[520px] sm:min-h-[580px] h-full px-6 pt-12 pb-[calc(3rem+env(safe-area-inset-bottom))]"
         style={{
           opacity: parted ? 0 : 1,
           transition: "opacity 250ms ease-out",

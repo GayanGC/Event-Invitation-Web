@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { MapPin } from "lucide-react";
 import type { SupportedLanguage } from "@/models/WeddingEvent";
-import { TRANSLATIONS } from "@/lib/i18n";
+import { CATEGORY_DEFAULTS, TRANSLATIONS } from "@/lib/i18n";
 
 export interface RoyalBurgundyCardEvent {
   title: string;
@@ -48,12 +48,6 @@ const CORDIAL_BY_LANG: Record<SupportedLanguage, string> = {
   ta: "அன்புடன் அழைப்பது",
 };
 
-const DEFAULT_BODY_BY_LANG: Record<SupportedLanguage, string> = {
-  en: "Request the pleasure of your presence at their wedding celebration",
-  si: "අපගේ විවාහ මංගල උත්සවයට ඔබගේ සපැමිණීම ගෞරවයෙන් අපේක්ෂා කරමු",
-  ta: "எங்கள் திருமண விழாவில் உங்கள் வருகையை அன்புடன் எதிர்பார்க்கிறோம்",
-};
-
 function getCountdownLine(dateStr: string): string | null {
   if (!dateStr) return null;
   const target = new Date(dateStr);
@@ -81,7 +75,7 @@ export default function RoyalBurgundyCard({
     watermarked || (event.planTier ?? "FREE_PREVIEW") === "FREE_PREVIEW";
 
   const customMsg = event.customMessage?.[lang]?.trim();
-  const bodyCopy = customMsg || DEFAULT_BODY_BY_LANG[lang];
+  const bodyCopy = customMsg || CATEGORY_DEFAULTS.WEDDING.message[lang];
 
   const parsedDate = event.eventDate ? new Date(event.eventDate) : null;
   const validDate = parsedDate && !Number.isNaN(parsedDate.getTime());
@@ -156,34 +150,34 @@ export default function RoyalBurgundyCard({
         className="absolute top-[48%] -left-20 sm:-left-24 w-44 sm:w-56 h-auto opacity-[0.12] mix-blend-multiply pointer-events-none select-none z-0"
       />
 
-      {/* Corner Floral Artwork Layers */}
+      {/* Corner Floral Artwork Layers (anchored within safe margins) */}
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
         src="/assets/templates/royal-burgundy/floral-top-left.webp"
         alt=""
         aria-hidden="true"
-        className="absolute top-0 left-0 w-[145px] sm:w-[205px] h-auto pointer-events-none select-none z-10"
+        className="absolute top-1.5 left-1.5 sm:top-2 sm:left-2 w-[112px] sm:w-[185px] h-auto pointer-events-none select-none z-10 drop-shadow-[0_2px_6px_rgba(0,0,0,0.08)]"
       />
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
         src="/assets/templates/royal-burgundy/floral-top-left.webp"
         alt=""
         aria-hidden="true"
-        className="absolute top-0 right-0 w-[96px] sm:w-[132px] h-auto scale-x-[-1] opacity-75 pointer-events-none select-none z-10"
+        className="absolute top-1.5 right-1.5 sm:top-2 sm:right-2 w-[78px] sm:w-[120px] h-auto scale-x-[-1] opacity-75 pointer-events-none select-none z-10 drop-shadow-[0_2px_6px_rgba(0,0,0,0.08)]"
       />
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
         src="/assets/templates/royal-burgundy/floral-bottom-right.webp"
         alt=""
         aria-hidden="true"
-        className="absolute bottom-0 right-0 w-[145px] sm:w-[200px] h-auto pointer-events-none select-none z-10"
+        className="absolute bottom-1.5 right-1.5 sm:bottom-2 sm:right-2 w-[112px] sm:w-[185px] h-auto pointer-events-none select-none z-10 drop-shadow-[0_2px_6px_rgba(0,0,0,0.08)]"
       />
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
         src="/assets/templates/royal-burgundy/floral-bottom-right.webp"
         alt=""
         aria-hidden="true"
-        className="absolute bottom-0 left-0 w-[92px] sm:w-[130px] h-auto scale-x-[-1] opacity-60 pointer-events-none select-none z-10"
+        className="absolute bottom-1.5 left-1.5 sm:bottom-2 sm:left-2 w-[76px] sm:w-[118px] h-auto scale-x-[-1] opacity-60 pointer-events-none select-none z-10 drop-shadow-[0_2px_6px_rgba(0,0,0,0.08)]"
       />
 
       {/* Understated Diagonal Preview Watermark */}
@@ -204,9 +198,9 @@ export default function RoyalBurgundyCard({
       )}
 
       {/* Printed Stationery Content */}
-      <div className="relative z-20 px-6 sm:px-12 pt-11 sm:pt-14 pb-11 sm:pb-14 text-center flex flex-col items-center">
+      <div className="relative z-20 px-7 sm:px-12 pt-12 sm:pt-14 pb-12 sm:pb-14 text-center flex flex-col items-center">
         {/* Quiet Tracked Eyebrow */}
-        <p className="font-[family-name:var(--font-serif-editorial)] text-[10px] sm:text-[11px] font-semibold uppercase tracking-[0.26em] text-[#6C3E3E] pl-10 sm:pl-0">
+        <p className="font-[family-name:var(--font-serif-editorial)] text-[10px] sm:text-[11px] font-semibold uppercase tracking-[0.26em] text-[#6C3E3E] px-6 sm:px-0">
           {EYEBROW_BY_LANG[lang]}
         </p>
 
@@ -238,8 +232,8 @@ export default function RoyalBurgundyCard({
         {/* Center Couple Visual: Uploaded Portrait or Kandyan Couple Artwork */}
         <div className="my-4 sm:my-5 flex items-center justify-center">
           {photoUrl ? (
-            <div className="w-40 h-48 sm:w-48 sm:h-56 rounded-t-full rounded-b-[4px] p-1.5 border border-[#C8A563] bg-[#FBF6EE] shadow-[0_8px_18px_rgba(74,18,28,0.10)]">
-              <div className="w-full h-full rounded-t-full rounded-b-[2px] overflow-hidden border border-[#C8A563]/50">
+            <div className="w-40 h-48 sm:w-48 sm:h-56 rounded-t-full rounded-b-lg p-2 sm:p-2.5 border-[1.5px] border-[#C8A563] bg-[#FAF5EB] shadow-[0_10px_24px_rgba(74,18,28,0.14),inset_0_0_0_1px_rgba(255,255,255,0.75)]">
+              <div className="w-full h-full rounded-t-full rounded-b-[4px] overflow-hidden border border-[#C8A563]/70">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   src={photoUrl}

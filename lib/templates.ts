@@ -101,7 +101,6 @@ export const CURATED_TEMPLATES: CuratedTemplate[] = [
       topLeft: "/assets/templates/blush-garden/floral-top-left.webp",
       bottomRight: "/assets/templates/blush-garden/floral-bottom-right.webp",
       frame: "/assets/templates/blush-garden/botanical-oval-frame.webp",
-      seal: "/assets/templates/blush-garden/wax-seal.webp",
     },
   },
   {
@@ -256,7 +255,6 @@ export const CURATED_TEMPLATES: CuratedTemplate[] = [
     isDark: false,
     assets: {
       frame: "/assets/templates/reunion-champagne-brunch/brunch-corners.webp",
-      seal: "/assets/templates/reunion-champagne-brunch/wax-seal.webp",
     },
   },
 ];

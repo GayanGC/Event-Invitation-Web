@@ -27,6 +27,7 @@ import { CATEGORY_DEFAULTS, TRANSLATIONS } from "@/lib/i18n";
 import { AmbientAudioPlayer } from "@/lib/ambientAudio";
 import VelvetCurtainReveal from "@/components/VelvetCurtainReveal";
 import RoyalBurgundyCard from "@/components/templates/RoyalBurgundyCard";
+import WaxSeal from "@/components/WaxSeal";
 
 export interface DesignerCardEvent {
   eventType?: EventCategory;
@@ -68,16 +69,31 @@ interface DesignerInvitationCardProps {
 
 function getInitials(event: DesignerCardEvent): string {
   if ((event.eventType ?? "WEDDING") === "WEDDING") {
-    const b = (event.brideName || "B").trim().charAt(0).toUpperCase();
-    const g = (event.groomName || "G").trim().charAt(0).toUpperCase();
-    return `${b} & ${g}`;
+    const b = (event.brideName || "").trim().charAt(0).toUpperCase();
+    const g = (event.groomName || "").trim().charAt(0).toUpperCase();
+    if (b && g) return `${b} & ${g}`;
+    if (b || g) return b || g;
   }
+
   const src = (event.hostName || event.title || "EF").trim();
-  const parts = src.split(/\s+/);
-  if (parts.length >= 2) {
-    return `${parts[0].charAt(0).toUpperCase()} & ${parts[1].charAt(0).toUpperCase()}`;
+  const ampersandMatch = src.split(/\s*(?:&|\band\b)\s*/i).filter(Boolean);
+  if (ampersandMatch.length >= 2) {
+    return `${ampersandMatch[0].charAt(0).toUpperCase()} & ${ampersandMatch[1].charAt(0).toUpperCase()}`;
   }
-  return src.slice(0, 2).toUpperCase();
+
+  const stopWords = new Set(["of", "the", "at", "in", "for", "to", "on", "a", "an"]);
+  const words = src
+    .split(/\s+/)
+    .map((w) => w.replace(/[^a-zA-Z0-9]/g, ""))
+    .filter(Boolean);
+  const significant = words.filter((w) => !stopWords.has(w.toLowerCase()));
+  const pool = significant.length >= 2 ? significant : words;
+
+  if (pool.length >= 2) {
+    return `${pool[0].charAt(0).toUpperCase()}${pool[1].charAt(0).toUpperCase()}`;
+  }
+  const single = pool[0] || src;
+  return single.slice(0, 2).toUpperCase();
 }
 
 function resolveIllustration(
@@ -437,6 +453,7 @@ export default function DesignerInvitationCard({
   const isRoyalBurgundy = event.templateId === "royal-burgundy-kandyan";
   const isRoyalBurgundyCurtain = !isOpened && !printMode && isRoyalBurgundy;
   const templateAssets = getTemplateById(event.templateId)?.assets;
+  const photoUrl = event.coverPhotoUrl?.trim() || event.coverImage?.trim() || "";
 
   if (isRoyalBurgundy) {
     if (isRoyalBurgundyCurtain && fullScreenCurtain) {
@@ -571,8 +588,8 @@ export default function DesignerInvitationCard({
           templateAssets?.frame ||
           templateAssets?.topLeft ||
           templateAssets?.bottomRight
-            ? "px-7 py-9 sm:px-14 sm:py-12"
-            : "p-4 sm:p-6 md:p-9"
+            ? "px-6 pt-10 pb-8 sm:px-14 sm:py-12"
+            : "px-5 pt-9 pb-8 sm:p-8 md:p-10"
         } ${isWatermarked ? "print:hidden" : ""}`}
         style={{
           border: `1.5px solid ${theme.innerBorder}99`,
@@ -585,7 +602,9 @@ export default function DesignerInvitationCard({
             src={templateAssets.frame}
             alt=""
             aria-hidden="true"
-            className="absolute inset-1 w-[calc(100%-0.5rem)] h-[calc(100%-0.5rem)] object-contain pointer-events-none select-none z-0 opacity-40"
+            className={`absolute inset-2 w-[calc(100%-1rem)] h-[calc(100%-1rem)] object-contain pointer-events-none select-none z-0 ${
+              theme.isDark ? "opacity-35" : "opacity-40"
+            }`}
           />
         )}
         {templateAssets?.topLeft ? (
@@ -594,7 +613,11 @@ export default function DesignerInvitationCard({
             src={templateAssets.topLeft}
             alt=""
             aria-hidden="true"
-            className="absolute -top-1 -left-1 w-20 sm:w-28 h-auto object-contain pointer-events-none select-none z-0 opacity-85"
+            className={`absolute top-2 left-2 w-[72px] sm:w-28 h-auto object-contain pointer-events-none select-none z-0 ${
+              theme.isDark
+                ? "opacity-80 drop-shadow-[0_2px_8px_rgba(0,0,0,0.65)]"
+                : "opacity-85 drop-shadow-[0_2px_6px_rgba(0,0,0,0.08)]"
+            }`}
           />
         ) : (
           <CornerArtwork frameStyle={frameStyle} accentColor={theme.innerBorder} position="tl" />
@@ -611,7 +634,11 @@ export default function DesignerInvitationCard({
             src={templateAssets.bottomRight}
             alt=""
             aria-hidden="true"
-            className="absolute -bottom-1 -right-1 w-20 sm:w-28 h-auto object-contain pointer-events-none select-none z-0 opacity-85"
+            className={`absolute bottom-2 right-2 w-[72px] sm:w-28 h-auto object-contain pointer-events-none select-none z-0 ${
+              theme.isDark
+                ? "opacity-80 drop-shadow-[0_2px_8px_rgba(0,0,0,0.65)]"
+                : "opacity-85 drop-shadow-[0_2px_6px_rgba(0,0,0,0.08)]"
+            }`}
           />
         ) : (
           <CornerArtwork frameStyle={frameStyle} accentColor={theme.innerBorder} position="br" />
@@ -623,7 +650,7 @@ export default function DesignerInvitationCard({
             type="button"
             onClick={toggleMusic}
             aria-label={musicPlaying ? t.musicMute : t.musicUnmute}
-            className="absolute top-4 right-4 z-20 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold backdrop-blur-md transition-all cursor-pointer print:hidden"
+            className="absolute top-3.5 right-3.5 z-20 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold backdrop-blur-md transition-all cursor-pointer print:hidden shadow-sm"
             style={{
               backgroundColor: theme.ribbonBg,
               color: theme.ribbonText,
@@ -723,42 +750,18 @@ export default function DesignerInvitationCard({
               {formattedDate}
             </p>
 
-            {/* 3D Monogram Wax Seal or Template Seal Image */}
+            {/* Dynamic Embossed Metallic Wax Seal */}
             <div className="pt-4 pb-2 flex flex-col items-center gap-4">
-              {templateAssets?.seal ? (
-                <button
-                  type="button"
-                  onClick={handleOpenEnvelope}
-                  aria-label={t.tapToOpen}
-                  className="group relative w-24 h-24 flex items-center justify-center transition-transform duration-300 hover:scale-105 cursor-pointer"
-                >
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    src={templateAssets.seal}
-                    alt="Wax Seal"
-                    className="w-full h-full object-contain drop-shadow-[0_12px_24px_rgba(0,0,0,0.35)]"
-                  />
-                </button>
-              ) : (
-                <button
-                  type="button"
-                  onClick={handleOpenEnvelope}
-                  className="group relative w-24 h-24 rounded-full flex items-center justify-center shadow-xl transition-transform duration-300 hover:scale-105 cursor-pointer"
-                  style={{
-                    background: theme.sealBg,
-                    border: `3px solid ${theme.sealBorder}`,
-                    boxShadow:
-                      "0 14px 30px rgba(0,0,0,0.38), inset 0 2px 8px rgba(255,255,255,0.3)",
-                  }}
-                >
-                  <span
-                    className="text-xl font-bold tracking-wider font-[family-name:var(--font-serif-editorial)]"
-                    style={{ color: theme.sealBorder }}
-                  >
-                    {initials}
-                  </span>
-                </button>
-              )}
+              <WaxSeal
+                initials={initials}
+                eventType={eventType}
+                sealBg={theme.sealBg}
+                sealBorder={theme.sealBorder}
+                accentColor={theme.accentColor}
+                isDark={theme.isDark}
+                onClick={handleOpenEnvelope}
+                ariaLabel={t.tapToOpen}
+              />
 
               <button
                 type="button"
@@ -776,7 +779,7 @@ export default function DesignerInvitationCard({
           </div>
         ) : (
           /* ─── OPENED LUXURY CARD ─── */
-          <div className="py-3 text-center space-y-5">
+          <div className="relative z-10 py-3 sm:py-4 text-center space-y-5">
             <div
               className="inline-block px-4 py-1 rounded-full text-[11px] font-semibold uppercase tracking-[0.22em]"
               style={{
@@ -799,27 +802,30 @@ export default function DesignerInvitationCard({
             )}
 
             {/* Centerpiece: Uploaded Photo, Template Centerpiece, or Vector Artwork */}
-            {event.coverImage ? (
+            {photoUrl ? (
               <div
-                className="w-44 h-52 mx-auto rounded-t-full rounded-b-xl p-1.5 shadow-lg"
+                className="w-44 h-52 sm:w-48 sm:h-56 mx-auto rounded-t-full rounded-b-xl p-2 sm:p-2.5"
                 style={{
-                  border: `2px solid ${theme.innerBorder}`,
+                  border: `1.5px solid ${theme.innerBorder}`,
                   backgroundColor: theme.isDark
-                    ? "rgba(255,255,255,0.03)"
-                    : "rgba(255,255,255,0.65)",
+                    ? "rgba(255, 250, 240, 0.08)"
+                    : "#FAF5EB",
+                  boxShadow: theme.isDark
+                    ? "0 14px 32px rgba(0,0,0,0.5), inset 0 0 0 1px rgba(255,255,255,0.08)"
+                    : "0 10px 26px rgba(0,0,0,0.12), inset 0 0 0 1px rgba(255,255,255,0.75)",
                 }}
               >
                 <div
                   className="w-full h-full rounded-t-full rounded-b-lg overflow-hidden flex items-center justify-center relative"
-                  style={{ border: `1px solid ${theme.innerBorder}88` }}
+                  style={{ border: `1px solid ${theme.innerBorder}99` }}
                 >
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
-                    src={event.coverImage}
+                    src={photoUrl}
                     alt={event.title}
-                    className="w-full h-full object-cover"
+                    className="w-full h-full object-cover object-top"
                   />
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/25 via-transparent to-transparent pointer-events-none" />
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/20 via-transparent to-transparent pointer-events-none" />
                 </div>
               </div>
             ) : templateAssets?.centerpiece ? (
@@ -833,17 +839,20 @@ export default function DesignerInvitationCard({
               </div>
             ) : illustration !== "NONE" ? (
               <div
-                className="w-44 h-52 mx-auto rounded-t-full rounded-b-xl p-1.5 shadow-lg"
+                className="w-44 h-52 sm:w-48 sm:h-56 mx-auto rounded-t-full rounded-b-xl p-2 sm:p-2.5"
                 style={{
-                  border: `2px solid ${theme.innerBorder}`,
+                  border: `1.5px solid ${theme.innerBorder}`,
                   backgroundColor: theme.isDark
-                    ? "rgba(255,255,255,0.03)"
-                    : "rgba(255,255,255,0.65)",
+                    ? "rgba(255, 250, 240, 0.08)"
+                    : "#FAF5EB",
+                  boxShadow: theme.isDark
+                    ? "0 14px 32px rgba(0,0,0,0.5), inset 0 0 0 1px rgba(255,255,255,0.08)"
+                    : "0 10px 26px rgba(0,0,0,0.12), inset 0 0 0 1px rgba(255,255,255,0.75)",
                 }}
               >
                 <div
                   className="w-full h-full rounded-t-full rounded-b-lg overflow-hidden flex items-center justify-center relative"
-                  style={{ border: `1px solid ${theme.innerBorder}88` }}
+                  style={{ border: `1px solid ${theme.innerBorder}99` }}
                 >
                   <LuxuryVectorIllustration
                     type={
