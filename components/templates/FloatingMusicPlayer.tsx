@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { Volume2, VolumeX } from "lucide-react";
 
 interface FloatingMusicPlayerProps {
   musicUrl: string | null;
@@ -13,6 +14,13 @@ export default function FloatingMusicPlayer({
 }: FloatingMusicPlayerProps) {
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const [playing, setPlaying] = useState(false);
+  const [hint, setHint] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!hint) return;
+    const timer = window.setTimeout(() => setHint(null), 4000);
+    return () => window.clearTimeout(timer);
+  }, [hint]);
 
   useEffect(() => {
     if (!musicUrl || autoStartTrigger === 0) return;
@@ -23,7 +31,7 @@ export default function FloatingMusicPlayer({
     audio
       .play()
       .then(() => {
-        setPlaying(true);
+        setHint(null);
         let v = 0.05;
         const fade = window.setInterval(() => {
           v = Math.min(0.45, v + 0.05);
@@ -37,6 +45,7 @@ export default function FloatingMusicPlayer({
       })
       .catch(() => {
         setPlaying(false);
+        setHint("Tap for sound");
       });
   }, [musicUrl, autoStartTrigger]);
 
@@ -48,45 +57,57 @@ export default function FloatingMusicPlayer({
 
     if (playing) {
       audio.pause();
-      setPlaying(false);
+      setHint(null);
     } else {
       audio.volume = 0.45;
       audio
         .play()
-        .then(() => setPlaying(true))
-        .catch(() => setPlaying(false));
+        .then(() => setHint(null))
+        .catch(() => {
+          setPlaying(false);
+          setHint("Audio unavailable");
+        });
     }
   }
 
   return (
     <>
-      <audio ref={audioRef} src={musicUrl} loop preload="none" />
-      <button
-        type="button"
-        onClick={togglePlay}
-        aria-label={playing ? "Pause wedding music" : "Play wedding music"}
-        title={playing ? "Pause music" : "Play music"}
-        className="fixed bottom-[calc(5.25rem+env(safe-area-inset-bottom))] right-4 sm:bottom-6 sm:right-6 z-40 w-11 h-11 rounded-full bg-[#2B080F]/95 border border-[#C8A563] shadow-lg shadow-black/50 flex items-center justify-center gap-[3px] cursor-pointer hover:bg-[#3A0C16] transition-colors print:hidden"
-      >
-        <span
-          className={`w-[2.5px] rounded-full bg-[#DFC487] ${
-            playing ? "h-4 eq-bar" : "h-2"
-          }`}
-          style={{ animationDelay: "0ms" }}
-        />
-        <span
-          className={`w-[2.5px] rounded-full bg-[#DFC487] ${
-            playing ? "h-5 eq-bar" : "h-3.5"
-          }`}
-          style={{ animationDelay: "220ms" }}
-        />
-        <span
-          className={`w-[2.5px] rounded-full bg-[#DFC487] ${
-            playing ? "h-3.5 eq-bar" : "h-2.5"
-          }`}
-          style={{ animationDelay: "420ms" }}
-        />
-      </button>
+      <audio
+        ref={audioRef}
+        src={musicUrl}
+        loop
+        preload="none"
+        onPlay={() => setPlaying(true)}
+        onPause={() => setPlaying(false)}
+        onEnded={() => setPlaying(false)}
+        onError={() => {
+          setPlaying(false);
+          setHint("Audio unavailable");
+        }}
+      />
+      <div className="fixed bottom-[calc(5.25rem+env(safe-area-inset-bottom))] right-4 sm:bottom-6 sm:right-6 z-40 flex items-center gap-2 print:hidden">
+        {hint && (
+          <span className="px-2.5 py-1 rounded-full bg-[#2B080F]/90 border border-[#C8A563]/50 text-[#EBD7AC] text-[10px] font-medium tracking-wide shadow-md backdrop-blur-sm">
+            {hint}
+          </span>
+        )}
+        <button
+          type="button"
+          onClick={togglePlay}
+          aria-label={playing ? "Sound On — tap to mute" : "Muted — tap to play"}
+          title={playing ? "Sound On" : "Muted"}
+          className="h-10 px-3.5 rounded-full bg-[#2B080F]/95 border border-[#C8A563]/80 shadow-lg shadow-black/50 inline-flex items-center justify-center gap-2 cursor-pointer hover:bg-[#3A0C16] transition-colors"
+        >
+          {playing ? (
+            <Volume2 className="w-3.5 h-3.5 text-[#DFC487]" />
+          ) : (
+            <VolumeX className="w-3.5 h-3.5 text-[#EBD7AC]/75" />
+          )}
+          <span className="text-[11px] font-medium tracking-wide text-[#F6E9C8]">
+            {playing ? "Sound On" : "Muted"}
+          </span>
+        </button>
+      </div>
     </>
   );
 }

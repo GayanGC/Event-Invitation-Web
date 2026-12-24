@@ -74,8 +74,11 @@ export default function RoyalBurgundyCard({
   const isWatermarked =
     watermarked || (event.planTier ?? "FREE_PREVIEW") === "FREE_PREVIEW";
 
-  const customMsg = event.customMessage?.[lang]?.trim();
-  const bodyCopy = customMsg || CATEGORY_DEFAULTS.WEDDING.message[lang];
+  const hasExplicitMsg =
+    event.customMessage && event.customMessage[lang] !== undefined;
+  const bodyCopy = hasExplicitMsg
+    ? event.customMessage![lang].trim()
+    : CATEGORY_DEFAULTS.WEDDING.message[lang];
 
   const parsedDate = event.eventDate ? new Date(event.eventDate) : null;
   const validDate = parsedDate && !Number.isNaN(parsedDate.getTime());
@@ -150,13 +153,17 @@ export default function RoyalBurgundyCard({
         className="absolute top-[48%] -left-20 sm:-left-24 w-44 sm:w-56 h-auto opacity-[0.12] mix-blend-multiply pointer-events-none select-none z-0"
       />
 
-      {/* Corner Floral Artwork Layers (anchored within safe margins) */}
+      {/* Corner Floral Artwork Layers (softly blended into cotton paper) */}
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
         src="/assets/templates/royal-burgundy/floral-top-left.webp"
         alt=""
         aria-hidden="true"
         className="absolute top-1.5 left-1.5 sm:top-2 sm:left-2 w-[112px] sm:w-[185px] h-auto pointer-events-none select-none z-10 drop-shadow-[0_2px_6px_rgba(0,0,0,0.08)]"
+        style={{
+          maskImage: "radial-gradient(ellipse at center, black 55%, transparent 98%)",
+          WebkitMaskImage: "radial-gradient(ellipse at center, black 55%, transparent 98%)",
+        }}
       />
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
@@ -164,6 +171,10 @@ export default function RoyalBurgundyCard({
         alt=""
         aria-hidden="true"
         className="absolute top-1.5 right-1.5 sm:top-2 sm:right-2 w-[78px] sm:w-[120px] h-auto scale-x-[-1] opacity-75 pointer-events-none select-none z-10 drop-shadow-[0_2px_6px_rgba(0,0,0,0.08)]"
+        style={{
+          maskImage: "radial-gradient(ellipse at center, black 55%, transparent 98%)",
+          WebkitMaskImage: "radial-gradient(ellipse at center, black 55%, transparent 98%)",
+        }}
       />
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
@@ -171,6 +182,10 @@ export default function RoyalBurgundyCard({
         alt=""
         aria-hidden="true"
         className="absolute bottom-1.5 right-1.5 sm:bottom-2 sm:right-2 w-[112px] sm:w-[185px] h-auto pointer-events-none select-none z-10 drop-shadow-[0_2px_6px_rgba(0,0,0,0.08)]"
+        style={{
+          maskImage: "radial-gradient(ellipse at center, black 55%, transparent 98%)",
+          WebkitMaskImage: "radial-gradient(ellipse at center, black 55%, transparent 98%)",
+        }}
       />
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
@@ -178,6 +193,10 @@ export default function RoyalBurgundyCard({
         alt=""
         aria-hidden="true"
         className="absolute bottom-1.5 left-1.5 sm:bottom-2 sm:left-2 w-[76px] sm:w-[118px] h-auto scale-x-[-1] opacity-60 pointer-events-none select-none z-10 drop-shadow-[0_2px_6px_rgba(0,0,0,0.08)]"
+        style={{
+          maskImage: "radial-gradient(ellipse at center, black 55%, transparent 98%)",
+          WebkitMaskImage: "radial-gradient(ellipse at center, black 55%, transparent 98%)",
+        }}
       />
 
       {/* Understated Diagonal Preview Watermark */}
@@ -254,17 +273,30 @@ export default function RoyalBurgundyCard({
 
         {/* Couple Names in Flowing Script */}
         <h1 className="font-[family-name:var(--font-script)] text-4xl sm:text-5xl text-[#6E1423] leading-[1.15] max-w-full break-words">
-          {event.brideName || "Nethmi"}{" "}
-          <span className="text-[#B28A42]">&amp;</span>{" "}
-          {event.groomName || "Kasun"}
+          {event.brideName || event.groomName ? (
+            <>
+              {event.brideName}
+              {event.brideName && event.groomName && (
+                <>
+                  {" "}
+                  <span className="text-[#B28A42]">&amp;</span>{" "}
+                </>
+              )}
+              {event.groomName}
+            </>
+          ) : (
+            event.title
+          )}
         </h1>
 
-        {/* Natural Human Invitation Wording */}
-        <p
-          className={`mt-3 max-w-sm text-sm sm:text-base leading-relaxed text-[#3A2B26] ${langBodyFont}`}
-        >
-          {bodyCopy}
-        </p>
+        {/* Optional Natural Human Invitation Wording */}
+        {bodyCopy && (
+          <p
+            className={`mt-3 max-w-sm text-sm sm:text-base leading-relaxed text-[#3A2B26] ${langBodyFont}`}
+          >
+            {bodyCopy}
+          </p>
+        )}
 
         {/* Classic 3-Column Gold-Ruled Date & Time Block */}
         <div className="w-full max-w-xs sm:max-w-sm mt-5 border-y border-[#C8A563]/65 py-2.5 grid grid-cols-3 items-center divide-x divide-[#C8A563]/60">

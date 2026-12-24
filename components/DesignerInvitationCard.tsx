@@ -379,14 +379,18 @@ export default function DesignerInvitationCard({
 
   const t = TRANSLATIONS[lang];
   const categoryHeader = CATEGORY_DEFAULTS[eventType].header[lang];
-  const fallbackMsg = CATEGORY_DEFAULTS[eventType].message[lang];
-  const message = event.customMessage?.[lang]?.trim() || fallbackMsg;
+  const hasExplicitMsg =
+    event.customMessage && event.customMessage[lang] !== undefined;
+  const message = hasExplicitMsg
+    ? event.customMessage[lang].trim()
+    : CATEGORY_DEFAULTS[eventType].message[lang];
   const initials = getInitials(event);
   const illustration = resolveIllustration(eventType, event.illustrationType);
   const [countdown, setCountdown] = useState<string | null>(null);
 
   const playerRef = useRef<AmbientAudioPlayer | null>(null);
   const [musicPlaying, setMusicPlaying] = useState(false);
+  const [musicStatusHint, setMusicStatusHint] = useState<string | null>(null);
 
   useEffect(() => {
     setCountdown(getCountdownLabel(event.eventDate));
@@ -398,7 +402,13 @@ export default function DesignerInvitationCard({
     };
   }, []);
 
-  function toggleMusic() {
+  useEffect(() => {
+    if (!musicStatusHint) return;
+    const timer = window.setTimeout(() => setMusicStatusHint(null), 4000);
+    return () => window.clearTimeout(timer);
+  }, [musicStatusHint]);
+
+  async function toggleMusic() {
     const mood = event.musicMood ?? "NONE";
     if (mood === "NONE") return;
     if (!playerRef.current) {
@@ -407,19 +417,24 @@ export default function DesignerInvitationCard({
     if (musicPlaying) {
       playerRef.current.stop();
       setMusicPlaying(false);
+      setMusicStatusHint(null);
     } else {
-      playerRef.current.start(mood);
-      setMusicPlaying(true);
+      const started = await playerRef.current.start(mood);
+      setMusicPlaying(started);
+      setMusicStatusHint(started ? null : "Audio unavailable");
     }
   }
 
-  function handleOpenEnvelope() {
+  async function handleOpenEnvelope() {
     if (!musicPlaying && event.musicMood && event.musicMood !== "NONE") {
       if (!playerRef.current) {
         playerRef.current = new AmbientAudioPlayer();
       }
-      playerRef.current.start(event.musicMood);
-      setMusicPlaying(true);
+      const started = await playerRef.current.start(event.musicMood);
+      setMusicPlaying(started);
+      if (!started) {
+        setMusicStatusHint("Tap for sound");
+      }
     }
     onOpen?.();
   }
@@ -509,13 +524,18 @@ export default function DesignerInvitationCard({
 
   return (
     <div
-      className={`relative w-full mx-auto rounded-3xl shadow-2xl overflow-hidden transition-all duration-500 ${
+      className={`relative w-full mx-auto rounded-2xl overflow-hidden transition-all duration-500 ${
         printMode ? "max-w-[540px] rounded-none shadow-none" : "max-w-[380px] sm:max-w-2xl"
       } ${isWatermarked ? "select-none" : ""}`}
       style={{
         background: theme.cardBg,
         color: theme.textPrimary,
-        border: `2px solid ${theme.innerBorder}`,
+        border: `1px solid ${theme.innerBorder}88`,
+        boxShadow: printMode
+          ? "none"
+          : theme.isDark
+          ? "0 24px 60px rgba(0,0,0,0.55), inset 0 0 64px rgba(0,0,0,0.42)"
+          : "0 24px 60px rgba(15,23,42,0.22), inset 0 0 48px rgba(58,43,38,0.07)",
       }}
     >
       {/* Diagonal Preview Watermark & Print Lock */}
@@ -573,18 +593,29 @@ export default function DesignerInvitationCard({
         </>
       )}
 
-      {/* Subtle Silk Paper Depth Overlay */}
+      {/* Subtle 3% Cotton-Paper Grain & Soft Depth */}
       <div
-        className="absolute inset-0 pointer-events-none opacity-25"
+        aria-hidden="true"
+        className="absolute inset-0 pointer-events-none opacity-[0.035]"
+        style={{
+          backgroundImage: theme.isDark
+            ? "radial-gradient(rgba(255,255,255,0.6) 0.6px, transparent 0.6px)"
+            : "radial-gradient(rgba(43,32,26,0.65) 0.6px, transparent 0.6px)",
+          backgroundSize: "14px 14px",
+        }}
+      />
+      <div
+        aria-hidden="true"
+        className="absolute inset-0 pointer-events-none opacity-20"
         style={{
           backgroundImage:
-            "radial-gradient(circle at 50% 50%, rgba(255,255,255,0.22) 0%, transparent 70%)",
+            "radial-gradient(circle at 50% 45%, rgba(255,255,255,0.24) 0%, transparent 72%)",
         }}
       />
 
-      {/* Ornate Double Metallic Foil Inner Frame */}
+      {/* Debossed Double Hairline Inner Frame */}
       <div
-        className={`m-2.5 sm:m-4 rounded-2xl relative z-10 overflow-hidden ${
+        className={`m-2.5 sm:m-4 rounded-xl relative z-10 overflow-hidden ${
           templateAssets?.frame ||
           templateAssets?.topLeft ||
           templateAssets?.bottomRight
@@ -592,8 +623,10 @@ export default function DesignerInvitationCard({
             : "px-5 pt-9 pb-8 sm:p-8 md:p-10"
         } ${isWatermarked ? "print:hidden" : ""}`}
         style={{
-          border: `1.5px solid ${theme.innerBorder}99`,
-          boxShadow: `inset 0 0 0 4px transparent, inset 0 0 0 5px ${theme.innerBorder}33`,
+          border: `1px solid ${theme.innerBorder}66`,
+          boxShadow: `inset 0 1px 0 rgba(255,255,255,${
+            theme.isDark ? "0.06" : "0.45"
+          }), inset 0 0 0 5px transparent, inset 0 0 0 6px ${theme.innerBorder}26`,
         }}
       >
         {templateAssets?.frame && (
@@ -618,6 +651,12 @@ export default function DesignerInvitationCard({
                 ? "opacity-80 drop-shadow-[0_2px_8px_rgba(0,0,0,0.65)]"
                 : "opacity-85 drop-shadow-[0_2px_6px_rgba(0,0,0,0.08)]"
             }`}
+            style={{
+              maskImage:
+                "radial-gradient(ellipse at center, black 55%, transparent 98%)",
+              WebkitMaskImage:
+                "radial-gradient(ellipse at center, black 55%, transparent 98%)",
+            }}
           />
         ) : (
           <CornerArtwork frameStyle={frameStyle} accentColor={theme.innerBorder} position="tl" />
@@ -639,33 +678,55 @@ export default function DesignerInvitationCard({
                 ? "opacity-80 drop-shadow-[0_2px_8px_rgba(0,0,0,0.65)]"
                 : "opacity-85 drop-shadow-[0_2px_6px_rgba(0,0,0,0.08)]"
             }`}
+            style={{
+              maskImage:
+                "radial-gradient(ellipse at center, black 55%, transparent 98%)",
+              WebkitMaskImage:
+                "radial-gradient(ellipse at center, black 55%, transparent 98%)",
+            }}
           />
         ) : (
           <CornerArtwork frameStyle={frameStyle} accentColor={theme.innerBorder} position="br" />
         )}
 
-        {/* Floating Ambient Music Toggle */}
+        {/* Honest Ambient Sound Toggle */}
         {!printMode && event.musicMood && event.musicMood !== "NONE" && (
-          <button
-            type="button"
-            onClick={toggleMusic}
-            aria-label={musicPlaying ? t.musicMute : t.musicUnmute}
-            className="absolute top-3.5 right-3.5 z-20 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold backdrop-blur-md transition-all cursor-pointer print:hidden shadow-sm"
-            style={{
-              backgroundColor: theme.ribbonBg,
-              color: theme.ribbonText,
-              border: `1px solid ${theme.innerBorder}66`,
-            }}
-          >
-            {musicPlaying ? (
-              <Volume2 className="w-3.5 h-3.5" />
-            ) : (
-              <VolumeX className="w-3.5 h-3.5" />
+          <div className="absolute top-3.5 right-3.5 z-20 flex items-center gap-1.5 print:hidden">
+            {musicStatusHint && (
+              <span
+                className="px-2 py-1 rounded-full text-[10px] font-medium backdrop-blur-md shadow-sm"
+                style={{
+                  backgroundColor: theme.isDark
+                    ? "rgba(9, 13, 22, 0.78)"
+                    : "rgba(255, 255, 255, 0.88)",
+                  color: theme.textSecondary,
+                  border: `1px solid ${theme.innerBorder}44`,
+                }}
+              >
+                {musicStatusHint}
+              </span>
             )}
-            <span className="hidden sm:inline">
-              {musicPlaying ? t.musicMute : t.musicUnmute}
-            </span>
-          </button>
+            <button
+              type="button"
+              onClick={toggleMusic}
+              aria-label={musicPlaying ? t.musicMute : t.musicUnmute}
+              className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-medium backdrop-blur-md transition-all cursor-pointer shadow-sm"
+              style={{
+                backgroundColor: theme.isDark
+                  ? "rgba(9, 13, 22, 0.68)"
+                  : "rgba(255, 255, 255, 0.78)",
+                color: theme.textSecondary,
+                border: `1px solid ${theme.innerBorder}55`,
+              }}
+            >
+              {musicPlaying ? (
+                <Volume2 className="w-3.5 h-3.5" style={{ color: theme.accentColor }} />
+              ) : (
+                <VolumeX className="w-3.5 h-3.5" />
+              )}
+              <span>{musicPlaying ? t.musicMute : t.musicUnmute}</span>
+            </button>
+          </div>
         )}
 
         {!isOpened ? (
@@ -677,42 +738,37 @@ export default function DesignerInvitationCard({
                 : "py-8 sm:py-12"
             }`}
           >
-            <div
-              className="inline-block px-4 py-1.5 rounded-full text-xs font-semibold uppercase tracking-[0.2em] backdrop-blur-sm shadow-sm"
-              style={{
-                backgroundColor:
-                  templateAssets?.frame || templateAssets?.topLeft
-                    ? theme.isDark
-                      ? "rgba(9, 13, 22, 0.72)"
-                      : "rgba(255, 255, 255, 0.88)"
-                    : theme.ribbonBg,
-                color: theme.ribbonText,
-                border: `1px solid ${theme.innerBorder}66`,
-              }}
-            >
-              {t.anInvitationFor} • {guestName}
-            </div>
-
-            <div>
+            <div className="space-y-1.5">
               <p
-                className={`text-xs uppercase tracking-[0.25em] font-semibold ${
-                  templateAssets?.frame || templateAssets?.topLeft
-                    ? "inline-block px-3.5 py-1 rounded-full backdrop-blur-sm"
-                    : ""
-                }`}
-                style={{
-                  color: theme.textSecondary,
-                  ...(templateAssets?.frame || templateAssets?.topLeft
-                    ? {
-                        backgroundColor: theme.isDark
-                          ? "rgba(9, 13, 22, 0.55)"
-                          : "rgba(255, 255, 255, 0.82)",
-                      }
-                    : {}),
-                }}
+                className="font-[family-name:var(--font-serif-editorial)] text-[10px] sm:text-[11px] font-semibold uppercase tracking-[0.28em]"
+                style={{ color: theme.textSecondary }}
               >
-                {categoryHeader}
+                {t.anInvitationFor}
               </p>
+              {guestName && (
+                <p
+                  className="font-[family-name:var(--font-serif-editorial)] text-sm sm:text-base font-semibold tracking-wide"
+                  style={{ color: theme.textPrimary }}
+                >
+                  {guestName}
+                </p>
+              )}
+              <div className="flex items-center justify-center gap-2 pt-1">
+                <span
+                  className="h-px w-8"
+                  style={{ backgroundColor: `${theme.innerBorder}55` }}
+                />
+                <span
+                  className="font-[family-name:var(--font-serif-editorial)] text-[10px] uppercase tracking-[0.26em] font-medium"
+                  style={{ color: theme.textSecondary }}
+                >
+                  {categoryHeader}
+                </span>
+                <span
+                  className="h-px w-8"
+                  style={{ backgroundColor: `${theme.innerBorder}55` }}
+                />
+              </div>
             </div>
 
             {eventType === "WEDDING" ? (
@@ -780,21 +836,33 @@ export default function DesignerInvitationCard({
         ) : (
           /* ─── OPENED LUXURY CARD ─── */
           <div className="relative z-10 py-3 sm:py-4 text-center space-y-5">
-            <div
-              className="inline-block px-4 py-1 rounded-full text-[11px] font-semibold uppercase tracking-[0.22em]"
-              style={{
-                backgroundColor: theme.ribbonBg,
-                color: theme.ribbonText,
-                border: `1px solid ${theme.innerBorder}66`,
-              }}
-            >
-              {categoryHeader}
+            <div className="flex items-center justify-center gap-2.5">
+              <span
+                className="h-px w-8"
+                style={{ backgroundColor: `${theme.innerBorder}55` }}
+              />
+              <p
+                className="font-[family-name:var(--font-serif-editorial)] text-[10px] sm:text-[11px] font-semibold uppercase tracking-[0.28em]"
+                style={{ color: theme.textSecondary }}
+              >
+                {categoryHeader}
+              </p>
+              <span
+                className="h-px w-8"
+                style={{ backgroundColor: `${theme.innerBorder}55` }}
+              />
             </div>
 
             {guestName && (
-              <p className="text-sm" style={{ color: theme.textSecondary }}>
+              <p
+                className="font-[family-name:var(--font-serif-editorial)] text-sm italic"
+                style={{ color: theme.textSecondary }}
+              >
                 {t.dearGuest}{" "}
-                <strong style={{ color: theme.textPrimary }}>
+                <strong
+                  className="not-italic font-semibold"
+                  style={{ color: theme.textPrimary }}
+                >
                   {guestName}
                 </strong>
                 ,
@@ -804,20 +872,23 @@ export default function DesignerInvitationCard({
             {/* Centerpiece: Uploaded Photo, Template Centerpiece, or Vector Artwork */}
             {photoUrl ? (
               <div
-                className="w-44 h-52 sm:w-48 sm:h-56 mx-auto rounded-t-full rounded-b-xl p-2 sm:p-2.5"
+                className="w-44 h-52 sm:w-48 sm:h-56 mx-auto rounded-t-full rounded-b-lg p-2 sm:p-2.5"
                 style={{
-                  border: `1.5px solid ${theme.innerBorder}`,
+                  border: `1px solid ${theme.innerBorder}aa`,
                   backgroundColor: theme.isDark
-                    ? "rgba(255, 250, 240, 0.08)"
+                    ? "rgba(255, 250, 240, 0.06)"
                     : "#FAF5EB",
                   boxShadow: theme.isDark
-                    ? "0 14px 32px rgba(0,0,0,0.5), inset 0 0 0 1px rgba(255,255,255,0.08)"
-                    : "0 10px 26px rgba(0,0,0,0.12), inset 0 0 0 1px rgba(255,255,255,0.75)",
+                    ? "0 14px 32px rgba(0,0,0,0.48), inset 0 1px 4px rgba(0,0,0,0.35), inset 0 0 0 1px rgba(255,255,255,0.06)"
+                    : "0 10px 24px rgba(0,0,0,0.11), inset 0 1px 4px rgba(0,0,0,0.08), inset 0 0 0 1px rgba(255,255,255,0.8)",
                 }}
               >
                 <div
-                  className="w-full h-full rounded-t-full rounded-b-lg overflow-hidden flex items-center justify-center relative"
-                  style={{ border: `1px solid ${theme.innerBorder}99` }}
+                  className="w-full h-full rounded-t-full rounded-b-[4px] overflow-hidden flex items-center justify-center relative"
+                  style={{
+                    border: `1px solid ${theme.innerBorder}77`,
+                    boxShadow: "inset 0 2px 6px rgba(0,0,0,0.12)",
+                  }}
                 >
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
@@ -825,7 +896,7 @@ export default function DesignerInvitationCard({
                     alt={event.title}
                     className="w-full h-full object-cover object-top"
                   />
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/20 via-transparent to-transparent pointer-events-none" />
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/15 via-transparent to-transparent pointer-events-none" />
                 </div>
               </div>
             ) : templateAssets?.centerpiece ? (
@@ -839,20 +910,23 @@ export default function DesignerInvitationCard({
               </div>
             ) : illustration !== "NONE" ? (
               <div
-                className="w-44 h-52 sm:w-48 sm:h-56 mx-auto rounded-t-full rounded-b-xl p-2 sm:p-2.5"
+                className="w-44 h-52 sm:w-48 sm:h-56 mx-auto rounded-t-full rounded-b-lg p-2 sm:p-2.5"
                 style={{
-                  border: `1.5px solid ${theme.innerBorder}`,
+                  border: `1px solid ${theme.innerBorder}aa`,
                   backgroundColor: theme.isDark
-                    ? "rgba(255, 250, 240, 0.08)"
+                    ? "rgba(255, 250, 240, 0.06)"
                     : "#FAF5EB",
                   boxShadow: theme.isDark
-                    ? "0 14px 32px rgba(0,0,0,0.5), inset 0 0 0 1px rgba(255,255,255,0.08)"
-                    : "0 10px 26px rgba(0,0,0,0.12), inset 0 0 0 1px rgba(255,255,255,0.75)",
+                    ? "0 14px 32px rgba(0,0,0,0.48), inset 0 1px 4px rgba(0,0,0,0.35), inset 0 0 0 1px rgba(255,255,255,0.06)"
+                    : "0 10px 24px rgba(0,0,0,0.11), inset 0 1px 4px rgba(0,0,0,0.08), inset 0 0 0 1px rgba(255,255,255,0.8)",
                 }}
               >
                 <div
-                  className="w-full h-full rounded-t-full rounded-b-lg overflow-hidden flex items-center justify-center relative"
-                  style={{ border: `1px solid ${theme.innerBorder}99` }}
+                  className="w-full h-full rounded-t-full rounded-b-[4px] overflow-hidden flex items-center justify-center relative"
+                  style={{
+                    border: `1px solid ${theme.innerBorder}77`,
+                    boxShadow: "inset 0 2px 6px rgba(0,0,0,0.12)",
+                  }}
                 >
                   <LuxuryVectorIllustration
                     type={
@@ -897,57 +971,52 @@ export default function DesignerInvitationCard({
               </div>
             )}
 
-            {/* Ornamental Divider */}
-            <div className="flex items-center justify-center gap-3 py-1">
-              <span
-                className="h-px w-12"
-                style={{ backgroundColor: `${theme.innerBorder}66` }}
-              />
-              <span
-                className="w-2 h-2 rotate-45"
-                style={{ backgroundColor: theme.innerBorder }}
-              />
-              <span
-                className="h-px w-12"
-                style={{ backgroundColor: `${theme.innerBorder}66` }}
-              />
-            </div>
-
-            {/* Trilingual Invitation Message */}
-            <p
-              className={`max-w-lg mx-auto text-base sm:text-lg leading-relaxed ${langFontClass}`}
-              style={{ color: theme.textSecondary }}
-            >
-              {message}
-            </p>
-
-            {/* Live Countdown & Dress Code Pills */}
-            {(countdown || event.dressCode) && (
-              <div className="flex flex-wrap items-center justify-center gap-2 pt-1">
-                {countdown && !printMode && (
+            {/* Ornamental Divider & Optional Trilingual Invitation Message */}
+            {message && (
+              <>
+                <div className="flex items-center justify-center gap-3 py-1">
                   <span
-                    className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold print:hidden"
-                    style={{
-                      backgroundColor: theme.ribbonBg,
-                      color: theme.ribbonText,
-                      border: `1px solid ${theme.innerBorder}55`,
-                    }}
-                  >
-                    <Hourglass className="w-3 h-3" />
-                    {countdown}
-                  </span>
-                )}
+                    className="h-px w-12"
+                    style={{ backgroundColor: `${theme.innerBorder}66` }}
+                  />
+                  <span
+                    className="w-1.5 h-1.5 rotate-45"
+                    style={{ backgroundColor: theme.innerBorder }}
+                  />
+                  <span
+                    className="h-px w-12"
+                    style={{ backgroundColor: `${theme.innerBorder}66` }}
+                  />
+                </div>
+
+                <p
+                  className={`max-w-lg mx-auto text-base sm:text-lg leading-relaxed ${langFontClass}`}
+                  style={{ color: theme.textSecondary }}
+                >
+                  {message}
+                </p>
+              </>
+            )}
+
+            {/* Quiet Editorial Countdown & Dress Code */}
+            {(countdown || event.dressCode) && (
+              <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1.5 pt-1">
                 {event.dressCode && (
                   <span
-                    className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold"
-                    style={{
-                      backgroundColor: theme.ribbonBg,
-                      color: theme.ribbonText,
-                      border: `1px solid ${theme.innerBorder}55`,
-                    }}
+                    className="inline-flex items-center gap-1.5 font-[family-name:var(--font-serif-editorial)] text-[11px] uppercase tracking-[0.18em]"
+                    style={{ color: theme.textSecondary }}
                   >
-                    <Shirt className="w-3 h-3" />
+                    <Shirt className="w-3 h-3" style={{ color: theme.accentColor }} />
                     Dress Code: {event.dressCode}
+                  </span>
+                )}
+                {countdown && !printMode && (
+                  <span
+                    className="inline-flex items-center gap-1.5 font-[family-name:var(--font-serif-editorial)] text-xs italic print:hidden"
+                    style={{ color: theme.textSecondary }}
+                  >
+                    <Hourglass className="w-3 h-3" style={{ color: theme.accentColor }} />
+                    {countdown}
                   </span>
                 )}
               </div>

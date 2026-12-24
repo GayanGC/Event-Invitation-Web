@@ -26,22 +26,36 @@ export class AmbientAudioPlayer {
   private timer: ReturnType<typeof setInterval> | null = null;
   private step = 0;
 
-  start(mood: MusicMood) {
+  async start(mood: MusicMood): Promise<boolean> {
     this.stop();
-    if (mood === "NONE" || typeof window === "undefined") return;
+    if (mood === "NONE" || typeof window === "undefined") return false;
 
     const AudioCtx =
       window.AudioContext ||
       (window as unknown as { webkitAudioContext: typeof AudioContext })
         .webkitAudioContext;
-    if (!AudioCtx) return;
+    if (!AudioCtx) return false;
 
     this.ctx = new AudioCtx();
+    if (this.ctx.state === "suspended") {
+      try {
+        await this.ctx.resume();
+      } catch {
+        this.stop();
+        return false;
+      }
+    }
+
+    if (!this.ctx || this.ctx.state !== "running") {
+      this.stop();
+      return false;
+    }
+
     const chords = MOOD_CHORDS[mood];
     this.step = 0;
 
     const playChord = () => {
-      if (!this.ctx) return;
+      if (!this.ctx || this.ctx.state !== "running") return;
       const now = this.ctx.currentTime;
       const chord = chords[this.step % chords.length];
       this.step++;
@@ -66,6 +80,7 @@ export class AmbientAudioPlayer {
 
     playChord();
     this.timer = setInterval(playChord, 3200);
+    return true;
   }
 
   stop() {
