@@ -117,12 +117,15 @@ export default function PublicCreateCardPage() {
     }
     if (cat === "WEDDING") {
       setTitle(`${groomName || "Kavinda"} & ${brideName || "Dilini"} Wedding`);
+      setDressCode("Formal / Traditional");
     } else if (cat === "PARTY") {
       setTitle("30th Birthday & Rooftop Soirée");
       setHostName("Kavinda");
+      setDressCode("Smart Casual / Cocktail");
     } else {
       setTitle("Batch of 2016 Grand Reunion");
       setHostName("Organizing Committee");
+      setDressCode("Smart Casual");
     }
   }
 

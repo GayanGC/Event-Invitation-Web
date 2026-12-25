@@ -1154,25 +1154,35 @@ export default function DesignerInvitationCard({
 
             {/* Quiet Editorial Countdown & Dress Code */}
             {(countdown || event.dressCode) && (
-              <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1.5 pt-1">
-                {event.dressCode && (
-                  <span
-                    className="inline-flex items-center gap-1.5 font-[family-name:var(--font-serif-editorial)] text-[11px] uppercase tracking-[0.18em]"
-                    style={{ color: theme.textSecondary }}
-                  >
-                    <Shirt className="w-3 h-3" style={{ color: theme.accentColor }} />
-                    Dress Code: {event.dressCode}
-                  </span>
-                )}
-                {countdown && !printMode && (
-                  <span
-                    className="inline-flex items-center gap-1.5 font-[family-name:var(--font-serif-editorial)] text-xs italic print:hidden"
-                    style={{ color: theme.textSecondary }}
-                  >
-                    <Hourglass className="w-3 h-3" style={{ color: theme.accentColor }} />
-                    {countdown}
-                  </span>
-                )}
+              <div className="pt-1 flex justify-center">
+                <div
+                  className="inline-flex flex-wrap items-center justify-center gap-x-4 gap-y-1.5 px-3.5 py-1.5 rounded-full backdrop-blur-[2px]"
+                  style={{
+                    backgroundColor: theme.isDark
+                      ? "rgba(9, 13, 22, 0.42)"
+                      : "rgba(255, 255, 255, 0.74)",
+                    border: `1px solid ${theme.innerBorder}33`,
+                  }}
+                >
+                  {event.dressCode && (
+                    <span
+                      className="inline-flex items-center gap-1.5 font-[family-name:var(--font-serif-editorial)] text-[11px] uppercase tracking-[0.18em]"
+                      style={{ color: theme.textSecondary }}
+                    >
+                      <Shirt className="w-3 h-3" style={{ color: theme.accentColor }} />
+                      Dress Code: {event.dressCode}
+                    </span>
+                  )}
+                  {countdown && !printMode && (
+                    <span
+                      className="inline-flex items-center gap-1.5 font-[family-name:var(--font-serif-editorial)] text-xs italic print:hidden"
+                      style={{ color: theme.textSecondary }}
+                    >
+                      <Hourglass className="w-3 h-3" style={{ color: theme.accentColor }} />
+                      {countdown}
+                    </span>
+                  )}
+                </div>
               </div>
             )}
 
