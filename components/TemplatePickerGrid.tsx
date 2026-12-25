@@ -47,146 +47,27 @@ export default function TemplatePickerGrid({
               }`}
             >
               {/* Miniature Card Visual Swatch */}
-              {tpl.assets ? (
-                <div
-                  className="relative h-24 w-full rounded-xl overflow-hidden flex flex-col items-center justify-center text-center mb-2.5 p-2"
-                  style={{
-                    background: tpl.bgGradient,
-                    border: `1.5px solid ${tpl.accentColor}`,
-                    color: tpl.textColor,
-                  }}
-                >
-                  {tpl.assets.bgImage && (
-                    <>
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img
-                        src={tpl.assets.bgImage}
-                        alt=""
-                        className="absolute inset-0 w-full h-full object-cover pointer-events-none opacity-45"
-                      />
-                      <div
-                        className="absolute inset-0 pointer-events-none"
-                        style={{
-                          background: tpl.isDark
-                            ? "rgba(9, 13, 22, 0.45)"
-                            : "rgba(255, 255, 255, 0.35)",
-                        }}
-                      />
-                    </>
-                  )}
-                  {tpl.assets.frame && (
-                    /* eslint-disable-next-line @next/next/no-img-element */
-                    <img
-                      src={tpl.assets.frame}
-                      alt=""
-                      className="absolute inset-1 w-[calc(100%-0.5rem)] h-[calc(100%-0.5rem)] object-contain pointer-events-none opacity-45"
-                    />
-                  )}
-                  {tpl.assets.topLeft && (
-                    /* eslint-disable-next-line @next/next/no-img-element */
-                    <img
-                      src={tpl.assets.topLeft}
-                      alt=""
-                      className="absolute -top-0.5 -left-0.5 w-8 max-h-9 h-auto object-contain pointer-events-none opacity-85"
-                    />
-                  )}
-                  {tpl.assets.bottomRight && (
-                    /* eslint-disable-next-line @next/next/no-img-element */
-                    <img
-                      src={tpl.assets.bottomRight}
-                      alt=""
-                      className="absolute -bottom-0.5 -right-0.5 w-8 max-h-9 h-auto object-contain pointer-events-none opacity-85"
-                    />
-                  )}
-                  {tpl.assets.centerpiece ? (
-                    /* eslint-disable-next-line @next/next/no-img-element */
-                    <img
-                      src={tpl.assets.centerpiece}
-                      alt={tpl.name}
-                      className="relative z-10 h-16 w-auto object-contain"
-                    />
-                  ) : (
-                    <div className="relative z-10 flex flex-col items-center justify-center px-7">
-                      <span
-                        className="text-[9px] uppercase tracking-[0.2em] font-semibold opacity-90"
-                        style={{ color: tpl.isDark ? tpl.accentColor : tpl.themeColor }}
-                      >
-                        {tpl.badge}
-                      </span>
-                      <span
-                        className={`text-sm font-bold leading-tight mt-0.5 ${
-                          tpl.fontStyle === "CALLIGRAPHY"
-                            ? "italic font-serif"
-                            : tpl.fontStyle === "ROYAL_SERIF"
-                            ? "font-serif"
-                            : "font-sans"
-                        }`}
-                      >
-                        {tpl.name.split(" ").slice(0, 2).join(" ")}
-                      </span>
-                    </div>
-                  )}
-                  {isSelected && (
-                    <span className="absolute top-1.5 right-1.5 z-20 w-5 h-5 rounded-full bg-violet-600 text-white flex items-center justify-center shadow">
-                      <Check className="w-3 h-3" />
-                    </span>
-                  )}
-                </div>
-              ) : (
               <div
-                className="relative h-24 w-full rounded-xl overflow-hidden p-2.5 flex flex-col items-center justify-center text-center mb-2.5"
+                className="relative aspect-[16/9] w-full rounded-xl overflow-hidden mb-2.5 bg-slate-900"
                 style={{
                   background: tpl.bgGradient,
-                  border: `1.5px solid ${tpl.accentColor}`,
-                  color: tpl.textColor,
+                  border: `1px solid ${tpl.accentColor}66`,
                 }}
               >
-                <div
-                  className="w-full h-full rounded-lg flex flex-col items-center justify-center px-2"
-                  style={{
-                    border: `1px solid ${tpl.accentColor}66`,
-                  }}
-                >
-                  <span
-                    className="text-[9px] uppercase tracking-[0.2em] font-semibold opacity-80"
-                    style={{ color: tpl.accentColor }}
-                  >
-                    {tpl.badge}
-                  </span>
-                  <span
-                    className={`text-sm font-bold leading-tight mt-0.5 ${
-                      tpl.fontStyle === "CALLIGRAPHY"
-                        ? "italic font-serif"
-                        : tpl.fontStyle === "ROYAL_SERIF"
-                        ? "font-serif"
-                        : "font-sans"
-                    }`}
-                  >
-                    {tpl.name.split(" ").slice(0, 2).join(" ")}
-                  </span>
-                  <div className="flex items-center gap-1 mt-1.5">
-                    <span
-                      className="w-3 h-3 rounded-full border border-white/30"
-                      style={{ backgroundColor: tpl.bgColor }}
-                    />
-                    <span
-                      className="w-3 h-3 rounded-full border border-white/30"
-                      style={{ backgroundColor: tpl.themeColor }}
-                    />
-                    <span
-                      className="w-3 h-3 rounded-full border border-white/30"
-                      style={{ backgroundColor: tpl.accentColor }}
-                    />
-                  </div>
-                </div>
-
+                {tpl.assets?.preview && (
+                  /* eslint-disable-next-line @next/next/no-img-element */
+                  <img
+                    src={tpl.assets.preview}
+                    alt={tpl.name}
+                    className="w-full h-full object-cover object-center transition-transform duration-300 group-hover:scale-[1.03]"
+                  />
+                )}
                 {isSelected && (
-                  <span className="absolute top-1.5 right-1.5 w-5 h-5 rounded-full bg-violet-600 text-white flex items-center justify-center shadow">
+                  <span className="absolute top-1.5 right-1.5 z-20 w-5 h-5 rounded-full bg-violet-600 text-white flex items-center justify-center shadow">
                     <Check className="w-3 h-3" />
                   </span>
                 )}
               </div>
-              )}
 
               <p className="text-xs font-semibold text-white truncate">
                 {tpl.name}

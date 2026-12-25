@@ -7,6 +7,7 @@ import type {
 } from "@/models/WeddingEvent";
 
 export interface TemplateAssets {
+  preview?: string;
   bgImage?: string;
   curtain?: string;
   topLeft?: string;
@@ -54,6 +55,7 @@ export const CURATED_TEMPLATES: CuratedTemplate[] = [
     textColor: "#2B0610",
     isDark: false,
     assets: {
+      preview: "/assets/templates/royal-burgundy/preview.webp",
       curtain: "/assets/templates/royal-burgundy/velvet-curtain.webp",
       topLeft: "/assets/templates/royal-burgundy/floral-top-left.webp",
       bottomRight: "/assets/templates/royal-burgundy/floral-bottom-right.webp",
@@ -77,6 +79,7 @@ export const CURATED_TEMPLATES: CuratedTemplate[] = [
     textColor: "#451a03",
     isDark: false,
     assets: {
+      preview: "/assets/templates/udarata-poruwa/preview.webp",
       centerpiece: "/assets/templates/udarata-poruwa/pahana-lamp.webp",
       bottomRight: "/assets/templates/udarata-poruwa/floral-bottom-right.webp",
     },
@@ -98,6 +101,7 @@ export const CURATED_TEMPLATES: CuratedTemplate[] = [
     textColor: "#4c0519",
     isDark: false,
     assets: {
+      preview: "/assets/templates/blush-garden/preview.webp",
       topLeft: "/assets/templates/blush-garden/floral-top-left.webp",
       bottomRight: "/assets/templates/blush-garden/floral-bottom-right.webp",
       frame: "/assets/templates/blush-garden/botanical-oval-frame.webp",
@@ -120,6 +124,7 @@ export const CURATED_TEMPLATES: CuratedTemplate[] = [
     textColor: "#fefce8",
     isDark: true,
     assets: {
+      preview: "/assets/templates/emerald-noir/preview.webp",
       topLeft: "/assets/templates/emerald-noir/floral-top-left.webp",
       bottomRight: "/assets/templates/emerald-noir/floral-bottom-right.webp",
     },
@@ -143,6 +148,7 @@ export const CURATED_TEMPLATES: CuratedTemplate[] = [
     textColor: "#ffffff",
     isDark: true,
     assets: {
+      preview: "/assets/templates/neon-velvet/preview.webp",
       bgImage: "/assets/templates/neon-velvet/velvet-curtain.webp",
       bottomRight:
         "/assets/templates/neon-velvet/botanical-corner-bottom-right.webp",
@@ -165,6 +171,7 @@ export const CURATED_TEMPLATES: CuratedTemplate[] = [
     textColor: "#1c1917",
     isDark: false,
     assets: {
+      preview: "/assets/templates/champagne-soiree/preview.webp",
       centerpiece: "/assets/templates/champagne-soiree/champagne-coupes.webp",
       topLeft: "/assets/templates/champagne-soiree/corner-top-left.webp",
       bottomRight: "/assets/templates/champagne-soiree/corner-bottom-right.webp",
@@ -187,6 +194,7 @@ export const CURATED_TEMPLATES: CuratedTemplate[] = [
     textColor: "#fefce8",
     isDark: true,
     assets: {
+      preview: "/assets/templates/obsidian-toast/preview.webp",
       frame: "/assets/templates/obsidian-toast/art-deco-frame.webp",
       bgImage: "/assets/templates/obsidian-toast/charcoal-paper-bg.webp",
     },
@@ -210,6 +218,7 @@ export const CURATED_TEMPLATES: CuratedTemplate[] = [
     textColor: "#14532d",
     isDark: false,
     assets: {
+      preview: "/assets/templates/reunion-botanical-garden/preview.webp",
       topLeft: "/assets/templates/reunion-botanical-garden/floral-top-left.webp",
       bottomRight:
         "/assets/templates/reunion-botanical-garden/floral-bottom-right.webp",
@@ -233,6 +242,7 @@ export const CURATED_TEMPLATES: CuratedTemplate[] = [
     textColor: "#f8fafc",
     isDark: true,
     assets: {
+      preview: "/assets/templates/reunion-heritage-navy/preview.webp",
       bgImage: "/assets/templates/reunion-heritage-navy/navy-paper-bg.webp",
       frame: "/assets/templates/reunion-heritage-navy/gold-crest-border.webp",
     },
@@ -254,6 +264,7 @@ export const CURATED_TEMPLATES: CuratedTemplate[] = [
     textColor: "#1c1917",
     isDark: false,
     assets: {
+      preview: "/assets/templates/reunion-champagne-brunch/preview.webp",
       frame: "/assets/templates/reunion-champagne-brunch/brunch-corners.webp",
     },
   },

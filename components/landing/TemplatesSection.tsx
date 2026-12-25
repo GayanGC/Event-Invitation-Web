@@ -51,135 +51,34 @@ export default function TemplatesSection() {
               className="group rounded-2xl bg-white/[0.03] border border-white/10 hover:border-violet-500/40 p-4 flex flex-col justify-between transition-all duration-300"
             >
               <div>
-                {tpl.assets ? (
-                  <div
-                    className="relative h-40 w-full rounded-xl overflow-hidden flex flex-col items-center justify-center text-center mb-4 p-4"
-                    style={{
-                      background: tpl.bgGradient,
-                      border: `1.5px solid ${tpl.accentColor}`,
-                      color: tpl.textColor,
-                    }}
-                  >
-                    {tpl.assets.bgImage && (
-                      <>
-                        {/* eslint-disable-next-line @next/next/no-img-element */}
-                        <img
-                          src={tpl.assets.bgImage}
-                          alt=""
-                          className="absolute inset-0 w-full h-full object-cover pointer-events-none opacity-45"
-                        />
-                        <div
-                          className="absolute inset-0 pointer-events-none"
-                          style={{
-                            background: tpl.isDark
-                              ? "rgba(9, 13, 22, 0.45)"
-                              : "rgba(255, 255, 255, 0.35)",
-                          }}
-                        />
-                      </>
-                    )}
-                    {tpl.assets.frame && (
-                      /* eslint-disable-next-line @next/next/no-img-element */
-                      <img
-                        src={tpl.assets.frame}
-                        alt=""
-                        className="absolute inset-1.5 w-[calc(100%-0.75rem)] h-[calc(100%-0.75rem)] object-contain pointer-events-none opacity-45"
-                      />
-                    )}
-                    {tpl.assets.topLeft && (
-                      /* eslint-disable-next-line @next/next/no-img-element */
-                      <img
-                        src={tpl.assets.topLeft}
-                        alt=""
-                        className="absolute top-0 left-0 w-16 h-auto object-contain pointer-events-none"
-                      />
-                    )}
-                    {tpl.assets.bottomRight && (
-                      /* eslint-disable-next-line @next/next/no-img-element */
-                      <img
-                        src={tpl.assets.bottomRight}
-                        alt=""
-                        className="absolute bottom-0 right-0 w-16 h-auto object-contain pointer-events-none"
-                      />
-                    )}
-                    {tpl.assets.centerpiece ? (
-                      /* eslint-disable-next-line @next/next/no-img-element */
-                      <img
-                        src={tpl.assets.centerpiece}
-                        alt={tpl.name}
-                        className="relative z-10 h-28 w-auto object-contain"
-                      />
-                    ) : (
-                      <div className="relative z-10 flex flex-col items-center justify-center px-7">
-                        <span
-                          className="text-[10px] uppercase tracking-[0.22em] font-semibold"
-                          style={{ color: tpl.isDark ? tpl.accentColor : tpl.themeColor }}
-                        >
-                          {CATEGORY_LABEL[tpl.eventType]} • {tpl.badge}
-                        </span>
-                        <p
-                          className={`text-xl font-bold mt-1.5 leading-snug ${
-                            tpl.fontStyle === "CALLIGRAPHY"
-                              ? "italic font-serif"
-                              : tpl.fontStyle === "ROYAL_SERIF"
-                              ? "font-serif"
-                              : "font-sans"
-                          }`}
-                        >
-                          {tpl.name}
-                        </p>
-                      </div>
-                    )}
-                  </div>
-                ) : (
                 <div
-                  className="relative h-40 w-full rounded-xl overflow-hidden p-4 flex flex-col items-center justify-center text-center mb-4"
+                  className="relative aspect-[16/9] w-full rounded-xl overflow-hidden mb-4 bg-slate-900"
                   style={{
                     background: tpl.bgGradient,
-                    border: `1.5px solid ${tpl.accentColor}`,
-                    color: tpl.textColor,
+                    border: `1px solid ${tpl.accentColor}66`,
                   }}
                 >
-                  <div
-                    className="w-full h-full rounded-lg flex flex-col items-center justify-center px-3"
-                    style={{ border: `1px solid ${tpl.accentColor}66` }}
-                  >
-                    <span
-                      className="text-[10px] uppercase tracking-[0.22em] font-semibold"
-                      style={{ color: tpl.accentColor }}
-                    >
-                      {CATEGORY_LABEL[tpl.eventType]} • {tpl.badge}
-                    </span>
-                    <p
-                      className={`text-xl font-bold mt-1.5 leading-snug ${
-                        tpl.fontStyle === "CALLIGRAPHY"
-                          ? "italic font-serif"
-                          : tpl.fontStyle === "ROYAL_SERIF"
-                          ? "font-serif"
-                          : "font-sans"
-                      }`}
-                    >
-                      {tpl.name}
-                    </p>
-                    <div className="flex items-center gap-1.5 mt-2.5">
-                      <span
-                        className="w-3.5 h-3.5 rounded-full border border-white/30"
-                        style={{ backgroundColor: tpl.bgColor }}
-                      />
-                      <span
-                        className="w-3.5 h-3.5 rounded-full border border-white/30"
-                        style={{ backgroundColor: tpl.themeColor }}
-                      />
-                      <span
-                        className="w-3.5 h-3.5 rounded-full border border-white/30"
-                        style={{ backgroundColor: tpl.accentColor }}
-                      />
-                    </div>
-                  </div>
+                  {tpl.assets?.preview ? (
+                    /* eslint-disable-next-line @next/next/no-img-element */
+                    <img
+                      src={tpl.assets.preview}
+                      alt={tpl.name}
+                      className="w-full h-full object-cover object-center transition-transform duration-500 group-hover:scale-[1.03]"
+                    />
+                  ) : (
+                    <div
+                      className="w-full h-full flex items-center justify-center"
+                      style={{ background: tpl.bgGradient }}
+                    />
+                  )}
                 </div>
-                )}
 
-                <h3 className="text-base font-bold text-white">{tpl.name}</h3>
+                <div className="flex items-center justify-between gap-2">
+                  <h3 className="text-base font-bold text-white">{tpl.name}</h3>
+                  <span className="shrink-0 text-[10px] uppercase tracking-wider font-medium px-2 py-0.5 rounded-full bg-white/5 border border-white/10 text-slate-300">
+                    {CATEGORY_LABEL[tpl.eventType]}
+                  </span>
+                </div>
                 <p className="text-xs sm:text-sm text-slate-400 mt-1 leading-relaxed">
                   {tpl.tagline}
                 </p>
