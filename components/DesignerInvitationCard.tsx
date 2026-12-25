@@ -774,40 +774,44 @@ export default function DesignerInvitationCard({
         )}
         {templateAssets?.topLeft ? (
           <>
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src={templateAssets.topLeft}
-              alt=""
-              aria-hidden="true"
-              className={`absolute top-2 left-2 w-[72px] sm:w-28 h-auto object-contain pointer-events-none select-none z-0 ${
-                theme.isDark
-                  ? "opacity-80 drop-shadow-[0_2px_8px_rgba(0,0,0,0.65)]"
-                  : "opacity-85 drop-shadow-[0_2px_6px_rgba(0,0,0,0.08)]"
-              }`}
-              style={{
-                maskImage:
-                  "radial-gradient(ellipse at center, black 55%, transparent 98%)",
-                WebkitMaskImage:
-                  "radial-gradient(ellipse at center, black 55%, transparent 98%)",
-              }}
-            />
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src={templateAssets.topLeft}
-              alt=""
-              aria-hidden="true"
-              className={`absolute top-2 right-2 w-[72px] sm:w-28 h-auto object-contain scale-x-[-1] pointer-events-none select-none z-0 ${
-                theme.isDark
-                  ? "opacity-80 drop-shadow-[0_2px_8px_rgba(0,0,0,0.65)]"
-                  : "opacity-85 drop-shadow-[0_2px_6px_rgba(0,0,0,0.08)]"
-              }`}
-              style={{
-                maskImage:
-                  "radial-gradient(ellipse at center, black 55%, transparent 98%)",
-                WebkitMaskImage:
-                  "radial-gradient(ellipse at center, black 55%, transparent 98%)",
-              }}
-            />
+            <div className="absolute top-0 left-0 w-[72px] sm:w-28 pointer-events-none select-none z-0">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={templateAssets.topLeft}
+                alt=""
+                aria-hidden="true"
+                className={`w-full h-auto object-contain ${
+                  theme.isDark
+                    ? "opacity-80 drop-shadow-[0_2px_8px_rgba(0,0,0,0.65)]"
+                    : "opacity-85 drop-shadow-[0_2px_6px_rgba(0,0,0,0.08)]"
+                }`}
+                style={{
+                  maskImage:
+                    "radial-gradient(ellipse at center, black 55%, transparent 98%)",
+                  WebkitMaskImage:
+                    "radial-gradient(ellipse at center, black 55%, transparent 98%)",
+                }}
+              />
+            </div>
+            <div className="absolute top-0 right-0 w-[72px] sm:w-28 pointer-events-none select-none z-0">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={templateAssets.topLeft}
+                alt=""
+                aria-hidden="true"
+                className={`w-full h-auto object-contain scale-x-[-1] ${
+                  theme.isDark
+                    ? "opacity-80 drop-shadow-[0_2px_8px_rgba(0,0,0,0.65)]"
+                    : "opacity-85 drop-shadow-[0_2px_6px_rgba(0,0,0,0.08)]"
+                }`}
+                style={{
+                  maskImage:
+                    "radial-gradient(ellipse at center, black 55%, transparent 98%)",
+                  WebkitMaskImage:
+                    "radial-gradient(ellipse at center, black 55%, transparent 98%)",
+                }}
+              />
+            </div>
           </>
         ) : (
           <CornerArtwork frameStyle={frameStyle} accentColor={theme.innerBorder} position="tl" />
@@ -824,7 +828,7 @@ export default function DesignerInvitationCard({
             src={templateAssets.bottomRight}
             alt=""
             aria-hidden="true"
-            className={`absolute bottom-2 right-2 w-[72px] sm:w-28 h-auto object-contain pointer-events-none select-none z-0 ${
+            className={`absolute bottom-0 right-0 w-[72px] sm:w-28 h-auto object-contain pointer-events-none select-none z-0 ${
               theme.isDark
                 ? "opacity-80 drop-shadow-[0_2px_8px_rgba(0,0,0,0.65)]"
                 : "opacity-85 drop-shadow-[0_2px_6px_rgba(0,0,0,0.08)]"
