@@ -1211,10 +1211,10 @@ export default function DesignerInvitationCard({
 
             {/* Date, Time & Venue Details */}
             <div
-              className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-5 mt-4 text-sm"
+              className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-5 mt-4 mb-2 text-[11px] sm:text-xs"
               style={{ borderTop: `1px solid ${theme.innerBorder}55` }}
             >
-              <div className="flex flex-col items-center gap-1">
+              <div className="flex flex-col items-center gap-1 min-w-0">
                 <Calendar
                   className="w-4 h-4"
                   style={{ color: theme.accentColor }}
@@ -1225,10 +1225,10 @@ export default function DesignerInvitationCard({
                 >
                   {t.dateLabel}
                 </span>
-                <span className="font-semibold">{formattedDate}</span>
+                <span className="font-semibold whitespace-nowrap">{formattedDate}</span>
               </div>
 
-              <div className="flex flex-col items-center gap-1">
+              <div className="flex flex-col items-center gap-1 min-w-0">
                 <Clock
                   className="w-4 h-4"
                   style={{ color: theme.accentColor }}
@@ -1239,10 +1239,10 @@ export default function DesignerInvitationCard({
                 >
                   {t.timeLabel}
                 </span>
-                <span className="font-semibold">{event.eventTime}</span>
+                <span className="font-semibold whitespace-nowrap">{event.eventTime}</span>
               </div>
 
-              <div className="flex flex-col items-center gap-1">
+              <div className="flex flex-col items-center gap-1 min-w-0">
                 <MapPin
                   className="w-4 h-4"
                   style={{ color: theme.accentColor }}
@@ -1253,7 +1253,7 @@ export default function DesignerInvitationCard({
                 >
                   {t.venueLabel}
                 </span>
-                <span className="font-semibold">{event.venueName}</span>
+                <span className="font-semibold whitespace-nowrap">{event.venueName}</span>
                 {event.venueMapUrl && !printMode && (
                   <a
                     href={event.venueMapUrl}
