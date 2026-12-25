@@ -606,6 +606,10 @@ export default function DesignerInvitationCard({
   const isRoyalBurgundy = event.templateId === "royal-burgundy-kandyan";
   const isRoyalBurgundyCurtain = !isOpened && !printMode && isRoyalBurgundy;
   const templateAssets = getTemplateById(event.templateId)?.assets;
+  const isDarkOrnateGetTogether =
+    theme.isDark &&
+    eventType === "GET_TOGETHER" &&
+    (Boolean(templateAssets?.frame) || frameStyle === "ROYAL_FILIGREE");
   const photoUrl = event.coverPhotoUrl?.trim() || event.coverImage?.trim() || "";
 
   if (isRoyalBurgundy) {
@@ -676,31 +680,16 @@ export default function DesignerInvitationCard({
           : "0 24px 60px rgba(15,23,42,0.22), inset 0 0 48px rgba(58,43,38,0.07)",
       }}
     >
-      {/* Subtle Editorial Proof Mark & Print Lock */}
+      {/* Print Lock for Free Preview */}
       {isWatermarked && (
-        <>
-          <div
-            aria-hidden="true"
-            className="absolute bottom-2.5 inset-x-0 z-30 pointer-events-none flex items-center justify-center print:hidden"
-          >
-            <span
-              className="font-[family-name:var(--font-serif-editorial)] text-[9px] font-semibold tracking-[0.26em] uppercase opacity-55"
-              style={{
-                color: theme.isDark ? "#e2e8f0" : "#334155",
-              }}
-            >
-              Editorial Proof • EventFlow Studio
-            </span>
-          </div>
-          <div className="hidden print:flex flex-col items-center justify-center p-12 text-center bg-white text-slate-900">
-            <p className="text-base font-bold uppercase tracking-wider">
-              EventFlow Free Preview
-            </p>
-            <p className="text-sm text-slate-600 mt-2">
-              Hard-copy printing is disabled until this invitation is unlocked.
-            </p>
-          </div>
-        </>
+        <div className="hidden print:flex flex-col items-center justify-center p-12 text-center bg-white text-slate-900">
+          <p className="text-base font-bold uppercase tracking-wider">
+            EventFlow Free Preview
+          </p>
+          <p className="text-sm text-slate-600 mt-2">
+            Hard-copy printing is disabled until this invitation is unlocked.
+          </p>
+        </div>
       )}
 
       {/* Template Background Image + Contrast Scrim */}
@@ -747,7 +736,9 @@ export default function DesignerInvitationCard({
 
       {/* Debossed Double Hairline Inner Frame */}
       <div
-        className={`m-2.5 sm:m-4 rounded-xl relative z-10 overflow-hidden ${
+        className={`${
+          isWatermarked ? "mx-2.5 mt-2.5 mb-2 sm:mx-4 sm:mt-4 sm:mb-2.5" : "m-2.5 sm:m-4"
+        } rounded-xl relative z-10 overflow-hidden ${
           templateAssets?.frame ||
           templateAssets?.topLeft ||
           templateAssets?.bottomRight
@@ -936,7 +927,7 @@ export default function DesignerInvitationCard({
                 {event.groomName || "Groom"}
               </h1>
             ) : (
-              <div className="space-y-2">
+              <div className={isDarkOrnateGetTogether ? "space-y-2 px-5" : "space-y-2"}>
                 <h1
                   className={`leading-tight ${displayTitleFontClass}`}
                   style={{ color: theme.textPrimary }}
@@ -991,38 +982,50 @@ export default function DesignerInvitationCard({
         ) : (
           /* ─── OPENED LUXURY CARD ─── */
           <div className="relative z-10 pt-4 pb-8 sm:pt-5 sm:pb-10 text-center space-y-6">
-            <div className="flex items-center justify-center gap-2.5">
-              <span
-                className="h-px w-8"
-                style={{ backgroundColor: `${theme.innerBorder}55` }}
-              />
-              <p
-                className="font-[family-name:var(--font-serif-editorial)] text-[10px] sm:text-[11px] font-semibold uppercase tracking-[0.28em]"
-                style={{ color: theme.textSecondary }}
-              >
-                {categoryHeader}
-              </p>
-              <span
-                className="h-px w-8"
-                style={{ backgroundColor: `${theme.innerBorder}55` }}
-              />
-            </div>
-
-            {guestName && (
-              <p
-                className="font-[family-name:var(--font-serif-editorial)] text-sm italic"
-                style={{ color: theme.textSecondary }}
-              >
-                {t.dearGuest}{" "}
-                <strong
-                  className="not-italic font-semibold"
-                  style={{ color: theme.textPrimary }}
+            <div className="relative space-y-6">
+              {isDarkOrnateGetTogether && (
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute -inset-x-6 -top-3 -bottom-3 rounded-2xl"
+                  style={{
+                    background:
+                      "radial-gradient(ellipse at 50% 50%, rgba(9, 13, 22, 0.72) 0%, rgba(9, 13, 22, 0.45) 55%, rgba(9, 13, 22, 0) 100%), linear-gradient(180deg, rgba(9, 13, 22, 0.55) 0%, rgba(9, 13, 22, 0.25) 70%, rgba(9, 13, 22, 0) 100%)",
+                  }}
+                />
+              )}
+              <div className="relative z-10 flex items-center justify-center gap-2.5">
+                <span
+                  className="h-px w-8"
+                  style={{ backgroundColor: `${theme.innerBorder}55` }}
+                />
+                <p
+                  className="font-[family-name:var(--font-serif-editorial)] text-[10px] sm:text-[11px] font-semibold uppercase tracking-[0.28em]"
+                  style={{ color: theme.textSecondary }}
                 >
-                  {guestName}
-                </strong>
-                ,
-              </p>
-            )}
+                  {categoryHeader}
+                </p>
+                <span
+                  className="h-px w-8"
+                  style={{ backgroundColor: `${theme.innerBorder}55` }}
+                />
+              </div>
+
+              {guestName && (
+                <p
+                  className="relative z-10 font-[family-name:var(--font-serif-editorial)] text-sm italic"
+                  style={{ color: theme.textSecondary }}
+                >
+                  {t.dearGuest}{" "}
+                  <strong
+                    className="not-italic font-semibold"
+                    style={{ color: theme.textPrimary }}
+                  >
+                    {guestName}
+                  </strong>
+                  ,
+                </p>
+              )}
+            </div>
 
             {/* Centerpiece: Uploaded Photo, Template Centerpiece, or Vector Artwork */}
             {photoUrl ? (
@@ -1130,7 +1133,7 @@ export default function DesignerInvitationCard({
                 {event.groomName || "Groom"}
               </h1>
             ) : (
-              <div className="space-y-1">
+              <div className={isDarkOrnateGetTogether ? "space-y-1 px-5" : "space-y-1"}>
                 <h1
                   className={`leading-tight ${displayTitleFontClass}`}
                   style={{ color: theme.textPrimary }}
@@ -1270,6 +1273,23 @@ export default function DesignerInvitationCard({
           </div>
         )}
       </div>
+
+      {/* Subtle Editorial Proof Mark (outside inner gold frame) */}
+      {isWatermarked && (
+        <div
+          aria-hidden="true"
+          className="relative z-10 pb-2.5 sm:pb-3 px-4 pointer-events-none flex items-center justify-center text-center print:hidden"
+        >
+          <span
+            className="font-[family-name:var(--font-serif-editorial)] text-[9px] font-semibold tracking-[0.26em] uppercase opacity-55 leading-none"
+            style={{
+              color: theme.isDark ? "#e2e8f0" : "#334155",
+            }}
+          >
+            Editorial Proof • EventFlow Studio
+          </span>
+        </div>
+      )}
     </div>
   );
 }
