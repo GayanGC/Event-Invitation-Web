@@ -119,7 +119,7 @@ export default function PublicCreateCardPage() {
       setTitle(`${groomName || "Kavinda"} & ${brideName || "Dilini"} Wedding`);
     } else if (cat === "PARTY") {
       setTitle("30th Birthday & Rooftop Soirée");
-      setHostName("Hosted by Kavinda");
+      setHostName("Kavinda");
     } else {
       setTitle("Batch of 2016 Grand Reunion");
       setHostName("Organizing Committee");

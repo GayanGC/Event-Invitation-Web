@@ -70,6 +70,12 @@ interface DesignerInvitationCardProps {
   onToggleMusic?: () => void;
 }
 
+function formatHostLine(hostName?: string): string | null {
+  const trimmed = hostName?.trim();
+  if (!trimmed) return null;
+  return /^hosted\s+by\b/i.test(trimmed) ? trimmed : `Hosted by ${trimmed}`;
+}
+
 function getInitials(event: DesignerCardEvent): string {
   if ((event.eventType ?? "WEDDING") === "WEDDING") {
     const b = (event.brideName || "").trim().charAt(0).toUpperCase();
@@ -209,11 +215,29 @@ function CornerArtwork({
       {frameStyle === "FESTIVE_SPARKLE" && (
         <>
           <path
-            d="M18 6 L20 14 L28 16 L20 18 L18 26 L16 18 L8 16 L16 14 Z"
-            fill={accentColor}
+            d="M4 46 C4 20, 20 4, 46 4"
+            stroke={accentColor}
+            strokeWidth="1.4"
+            strokeOpacity="0.85"
           />
-          <circle cx="36" cy="12" r="2.5" fill={accentColor} />
-          <circle cx="12" cy="36" r="2.5" fill={accentColor} />
+          <path
+            d="M10 38 C10 21, 21 10, 38 10"
+            stroke={accentColor}
+            strokeWidth="0.9"
+            strokeDasharray="3 3"
+            strokeOpacity="0.65"
+          />
+          <path
+            d="M18 10 L19.6 15.6 L25.2 17.2 L19.6 18.8 L18 24.4 L16.4 18.8 L10.8 17.2 L16.4 15.6 Z"
+            fill={accentColor}
+            fillOpacity="0.9"
+          />
+          <path
+            d="M35 12 L36 14.5 L38.5 15.5 L36 16.5 L35 19 L34 16.5 L31.5 15.5 L34 14.5 Z"
+            fill={accentColor}
+            fillOpacity="0.75"
+          />
+          <circle cx="15" cy="35" r="1.8" fill={accentColor} fillOpacity="0.75" />
         </>
       )}
     </svg>
@@ -224,10 +248,12 @@ function LuxuryVectorIllustration({
   type,
   accentColor,
   secondaryColor,
+  initials,
 }: {
   type: Exclude<IllustrationType, "AUTO" | "NONE">;
   accentColor: string;
   secondaryColor: string;
+  initials?: string;
 }) {
   if (type === "KANDYAN_COUPLE") {
     return (
@@ -278,6 +304,7 @@ function LuxuryVectorIllustration({
     );
   }
   if (type === "CHAMPAGNE_TOAST") {
+    const monogram = (initials || "VIP").slice(0, 5);
     return (
       <svg
         viewBox="0 0 180 180"
@@ -285,32 +312,57 @@ function LuxuryVectorIllustration({
         fill="none"
         aria-hidden="true"
       >
-        <circle cx="90" cy="90" r="74" stroke={`${accentColor}44`} strokeWidth="1.2" strokeDasharray="3 4" />
-        <path
-          d="M56 50 L76 50 L71 94 C69 104 63 104 61 94 Z"
+        {/* Outer Editorial Foil Medallion */}
+        <circle cx="90" cy="90" r="74" stroke={`${accentColor}55`} strokeWidth="1" />
+        <circle
+          cx="90"
+          cy="90"
+          r="66"
           stroke={accentColor}
-          strokeWidth="2.2"
-          fill={`${accentColor}28`}
-          transform="rotate(-14 66 80)"
+          strokeWidth="1.2"
+          strokeDasharray="3 4"
+          strokeOpacity="0.8"
+        />
+        {/* Diamond Crest Frame */}
+        <path
+          d="M90 28 L138 90 L90 152 L42 90 Z"
+          stroke={accentColor}
+          strokeWidth="1.3"
+          strokeOpacity="0.75"
+          fill={`${secondaryColor}18`}
+        />
+        <circle
+          cx="90"
+          cy="90"
+          r="34"
+          stroke={accentColor}
+          strokeWidth="1.5"
+          fill={`${accentColor}14`}
+        />
+        {/* Top & Bottom Foil Starbursts */}
+        <path
+          d="M90 18 L92 24 L98 26 L92 28 L90 34 L88 28 L82 26 L88 24 Z"
+          fill={accentColor}
         />
         <path
-          d="M104 50 L124 50 L119 94 C117 104 111 104 109 94 Z"
-          stroke={accentColor}
-          strokeWidth="2.2"
-          fill={`${secondaryColor}28`}
-          transform="rotate(14 114 80)"
+          d="M90 146 L91.8 151.2 L97 153 L91.8 154.8 L90 160 L88.2 154.8 L83 153 L88.2 151.2 Z"
+          fill={accentColor}
         />
-        <path
-          d="M62 100 L56 138 M44 138 L68 138 M118 100 L124 138 M112 138 L136 138"
-          stroke={accentColor}
-          strokeWidth="2.2"
-          strokeLinecap="round"
-        />
-        {/* Confetti Stars */}
-        <path d="M90 22 L92 30 L100 32 L92 34 L90 42 L88 34 L80 32 L88 30 Z" fill={accentColor} />
-        <circle cx="72" cy="30" r="3" fill={secondaryColor} />
-        <circle cx="108" cy="30" r="3" fill={secondaryColor} />
-        <circle cx="90" cy="56" r="2.5" fill={accentColor} />
+        <circle cx="34" cy="90" r="2" fill={accentColor} fillOpacity="0.75" />
+        <circle cx="146" cy="90" r="2" fill={accentColor} fillOpacity="0.75" />
+        {/* Editorial Monogram */}
+        <text
+          x="90"
+          y="96"
+          textAnchor="middle"
+          fill={accentColor}
+          fontSize={monogram.length > 3 ? "18" : "22"}
+          fontWeight="600"
+          letterSpacing="3"
+          fontFamily="Georgia, serif"
+        >
+          {monogram}
+        </text>
       </svg>
     );
   }
@@ -564,12 +616,12 @@ export default function DesignerInvitationCard({
             className="absolute bottom-2.5 inset-x-0 z-30 pointer-events-none flex items-center justify-center print:hidden"
           >
             <span
-              className="font-[family-name:var(--font-serif-editorial)] text-[9px] font-semibold tracking-[0.26em] uppercase opacity-45"
+              className="font-[family-name:var(--font-serif-editorial)] text-[9px] font-semibold tracking-[0.26em] uppercase opacity-55"
               style={{
-                color: theme.isDark ? "#f8fafc" : "#334155",
+                color: theme.isDark ? "#e2e8f0" : "#334155",
               }}
             >
-              Proof • EventFlow Studio
+              Editorial Proof • EventFlow Studio
             </span>
           </div>
           <div className="hidden print:flex flex-col items-center justify-center p-12 text-center bg-white text-slate-900">
@@ -598,7 +650,7 @@ export default function DesignerInvitationCard({
             className="absolute inset-0 pointer-events-none"
             style={{
               background: theme.isDark
-                ? "rgba(9, 13, 22, 0.45)"
+                ? "radial-gradient(ellipse at center, rgba(9, 13, 22, 0.30) 0%, rgba(9, 13, 22, 0.68) 100%)"
                 : "rgba(255, 255, 255, 0.45)",
             }}
           />
@@ -800,12 +852,12 @@ export default function DesignerInvitationCard({
                 >
                   {event.title}
                 </h1>
-                {event.hostName && (
+                {formatHostLine(event.hostName) && (
                   <p
                     className="text-sm italic"
                     style={{ color: theme.textSecondary }}
                   >
-                    Hosted by {event.hostName}
+                    {formatHostLine(event.hostName)}
                   </p>
                 )}
               </div>
@@ -847,7 +899,7 @@ export default function DesignerInvitationCard({
           </div>
         ) : (
           /* ─── OPENED LUXURY CARD ─── */
-          <div className="relative z-10 pt-4 pb-6 sm:pt-5 sm:pb-7 text-center space-y-6">
+          <div className="relative z-10 pt-4 pb-8 sm:pt-5 sm:pb-10 text-center space-y-6">
             <div className="flex items-center justify-center gap-2.5">
               <span
                 className="h-px w-8"
@@ -949,6 +1001,7 @@ export default function DesignerInvitationCard({
                     }
                     accentColor={theme.innerBorder}
                     secondaryColor={theme.themeColor}
+                    initials={initials}
                   />
                 </div>
               </div>
@@ -972,12 +1025,12 @@ export default function DesignerInvitationCard({
                 >
                   {event.title}
                 </h1>
-                {event.hostName && (
+                {formatHostLine(event.hostName) && (
                   <p
                     className="text-sm italic"
                     style={{ color: theme.textSecondary }}
                   >
-                    Hosted by {event.hostName}
+                    {formatHostLine(event.hostName)}
                   </p>
                 )}
               </div>
