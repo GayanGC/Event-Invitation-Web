@@ -199,20 +199,15 @@ export default function RoyalBurgundyCard({
         }}
       />
 
-      {/* Understated Diagonal Preview Watermark */}
+      {/* Subtle Editorial Proof Mark */}
       {isWatermarked && (
         <div
           aria-hidden="true"
-          className="absolute inset-0 z-30 pointer-events-none overflow-hidden flex flex-col justify-around items-center opacity-20 print:hidden"
+          className="absolute bottom-2.5 inset-x-0 z-30 pointer-events-none flex items-center justify-center print:hidden"
         >
-          {[-1, 0, 1].map((row) => (
-            <div
-              key={row}
-              className="-rotate-24 whitespace-nowrap font-[family-name:var(--font-serif-editorial)] text-[11px] sm:text-xs font-semibold tracking-[0.28em] uppercase text-[#5E0F24] py-4"
-            >
-              EVENTFLOW PREVIEW • UNLOCK TO SHARE • EVENTFLOW PREVIEW
-            </div>
-          ))}
+          <span className="font-[family-name:var(--font-serif-editorial)] text-[9px] font-semibold tracking-[0.26em] uppercase text-[#5E0F24] opacity-45">
+            Proof • EventFlow Studio
+          </span>
         </div>
       )}
 

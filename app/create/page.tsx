@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
 import { useSession, signIn } from "next-auth/react";
 import Link from "next/link";
@@ -12,12 +12,15 @@ import {
   X,
   ArrowRight,
   CheckCircle2,
+  Volume2,
+  VolumeX,
 } from "lucide-react";
 import DesignerInvitationCard from "@/components/DesignerInvitationCard";
 import TemplatePickerGrid from "@/components/TemplatePickerGrid";
 import TimeSelector from "@/components/ui/TimeSelector";
 import VenueSelector from "@/components/VenueSelector";
 import { compressCouplePhoto } from "@/lib/compressImage";
+import { AmbientAudioPlayer } from "@/lib/ambientAudio";
 import {
   CURATED_TEMPLATES,
   getTemplatesForCategory,
@@ -64,6 +67,35 @@ export default function PublicCreateCardPage() {
   const [lang, setLang] = useState<SupportedLanguage>("en");
   const [previewOpened, setPreviewOpened] = useState(true);
   const [mobileView, setMobileView] = useState<"edit" | "preview">("edit");
+  const [musicPlaying, setMusicPlaying] = useState(false);
+  const audioPlayerRef = useRef<AmbientAudioPlayer | null>(null);
+
+  useEffect(() => {
+    return () => {
+      audioPlayerRef.current?.stop();
+    };
+  }, []);
+
+  useEffect(() => {
+    if (musicMood === "NONE") {
+      audioPlayerRef.current?.stop();
+      setMusicPlaying(false);
+    }
+  }, [musicMood]);
+
+  async function handleToggleMusic() {
+    if (musicMood === "NONE") return;
+    if (!audioPlayerRef.current) {
+      audioPlayerRef.current = new AmbientAudioPlayer();
+    }
+    if (musicPlaying) {
+      audioPlayerRef.current.stop();
+      setMusicPlaying(false);
+    } else {
+      const started = await audioPlayerRef.current.start(musicMood);
+      setMusicPlaying(started);
+    }
+  }
 
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
@@ -518,37 +550,67 @@ export default function PublicCreateCardPage() {
           <div
             className={`${
               mobileView === "preview" ? "block" : "hidden lg:block"
-            } lg:col-span-6 lg:sticky lg:top-24 space-y-4 min-w-0`}
+            } lg:col-span-6 lg:sticky lg:top-24 space-y-3 min-w-0`}
           >
-            <div className="flex flex-wrap items-center justify-between gap-2 px-1">
-              <div className="flex items-center gap-2">
-                <Eye className="w-4 h-4 text-violet-400" />
-                <span className="text-xs font-semibold uppercase tracking-wider text-slate-300">
-                  Watermarked Free Preview
+            {/* Studio Header: Preview Status separated from Language Switcher */}
+            <div className="flex flex-wrap items-center justify-between gap-2.5 px-1">
+              <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-white/[0.03] border border-white/10">
+                <Eye className="w-3.5 h-3.5 text-violet-400" />
+                <span className="text-[11px] font-medium uppercase tracking-wider text-slate-300">
+                  Editorial Proof • Watermarked
                 </span>
               </div>
-              <div className="flex items-center gap-2">
-                <button
-                  type="button"
-                  onClick={() => setPreviewOpened(!previewOpened)}
-                  className="px-3 py-1 rounded-lg bg-white/5 hover:bg-white/10 text-xs text-slate-300 border border-white/10 cursor-pointer"
-                >
-                  {previewOpened ? "Show Sealed Envelope" : "Open Card"}
-                </button>
+
+              <div
+                className="inline-flex items-center rounded-xl bg-white/[0.04] border border-white/10 p-0.5"
+                role="group"
+                aria-label="Preview language"
+              >
                 {(["en", "si", "ta"] as SupportedLanguage[]).map((code) => (
                   <button
                     key={code}
                     type="button"
                     onClick={() => setLang(code)}
-                    className={`px-2.5 py-1 rounded-lg text-xs font-semibold cursor-pointer ${
+                    className={`px-2.5 py-1 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
                       lang === code
-                        ? "bg-violet-600 text-white"
-                        : "bg-white/5 text-slate-400 hover:text-white"
+                        ? "bg-violet-600 text-white shadow-sm"
+                        : "text-slate-400 hover:text-white"
                     }`}
                   >
                     {TRANSLATIONS[code].languageName}
                   </button>
                 ))}
+              </div>
+            </div>
+
+            {/* Quiet Compact Control Strip Above the Card Frame */}
+            <div className="flex items-center justify-center">
+              <div className="inline-flex items-center gap-1.5 rounded-xl bg-white/[0.03] border border-white/10 px-2 py-1">
+                <button
+                  type="button"
+                  onClick={() => setPreviewOpened(!previewOpened)}
+                  className="px-2.5 py-1 rounded-lg hover:bg-white/10 text-xs font-medium text-slate-300 hover:text-white transition-colors cursor-pointer"
+                >
+                  {previewOpened ? "Show Sealed Envelope" : "Open Card"}
+                </button>
+                {musicMood !== "NONE" && (
+                  <>
+                    <span className="w-px h-3.5 bg-white/10" aria-hidden="true" />
+                    <button
+                      type="button"
+                      onClick={handleToggleMusic}
+                      aria-label={musicPlaying ? "Mute ambient audio" : "Unmute ambient audio"}
+                      className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg hover:bg-white/10 text-xs font-medium text-slate-300 hover:text-white transition-colors cursor-pointer"
+                    >
+                      {musicPlaying ? (
+                        <Volume2 className="w-3.5 h-3.5 text-violet-400" />
+                      ) : (
+                        <VolumeX className="w-3.5 h-3.5 text-slate-400" />
+                      )}
+                      <span>{musicPlaying ? "Playing" : "Muted"}</span>
+                    </button>
+                  </>
+                )}
               </div>
             </div>
 
@@ -582,6 +644,9 @@ export default function PublicCreateCardPage() {
               isOpened={previewOpened}
               onOpen={() => setPreviewOpened(true)}
               watermarked={true}
+              hideMusicToggle={true}
+              musicPlaying={musicPlaying}
+              onToggleMusic={handleToggleMusic}
             />
           </div>
         </div>

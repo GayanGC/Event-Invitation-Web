@@ -65,6 +65,9 @@ interface DesignerInvitationCardProps {
   printMode?: boolean;
   watermarked?: boolean;
   fullScreenCurtain?: boolean;
+  hideMusicToggle?: boolean;
+  musicPlaying?: boolean;
+  onToggleMusic?: () => void;
 }
 
 function getInitials(event: DesignerCardEvent): string {
@@ -364,6 +367,9 @@ export default function DesignerInvitationCard({
   printMode = false,
   watermarked = false,
   fullScreenCurtain = false,
+  hideMusicToggle = false,
+  musicPlaying: controlledMusicPlaying,
+  onToggleMusic,
 }: DesignerInvitationCardProps) {
   const isWatermarked =
     watermarked || event.planTier === "FREE_PREVIEW";
@@ -389,8 +395,12 @@ export default function DesignerInvitationCard({
   const [countdown, setCountdown] = useState<string | null>(null);
 
   const playerRef = useRef<AmbientAudioPlayer | null>(null);
-  const [musicPlaying, setMusicPlaying] = useState(false);
+  const [internalMusicPlaying, setInternalMusicPlaying] = useState(false);
   const [musicStatusHint, setMusicStatusHint] = useState<string | null>(null);
+  const musicPlaying =
+    controlledMusicPlaying !== undefined
+      ? controlledMusicPlaying
+      : internalMusicPlaying;
 
   useEffect(() => {
     setCountdown(getCountdownLabel(event.eventDate));
@@ -409,31 +419,39 @@ export default function DesignerInvitationCard({
   }, [musicStatusHint]);
 
   async function toggleMusic() {
+    if (onToggleMusic) {
+      onToggleMusic();
+      return;
+    }
     const mood = event.musicMood ?? "NONE";
     if (mood === "NONE") return;
     if (!playerRef.current) {
       playerRef.current = new AmbientAudioPlayer();
     }
-    if (musicPlaying) {
+    if (internalMusicPlaying) {
       playerRef.current.stop();
-      setMusicPlaying(false);
+      setInternalMusicPlaying(false);
       setMusicStatusHint(null);
     } else {
       const started = await playerRef.current.start(mood);
-      setMusicPlaying(started);
+      setInternalMusicPlaying(started);
       setMusicStatusHint(started ? null : "Audio unavailable");
     }
   }
 
   async function handleOpenEnvelope() {
     if (!musicPlaying && event.musicMood && event.musicMood !== "NONE") {
-      if (!playerRef.current) {
-        playerRef.current = new AmbientAudioPlayer();
-      }
-      const started = await playerRef.current.start(event.musicMood);
-      setMusicPlaying(started);
-      if (!started) {
-        setMusicStatusHint("Tap for sound");
+      if (onToggleMusic) {
+        onToggleMusic();
+      } else {
+        if (!playerRef.current) {
+          playerRef.current = new AmbientAudioPlayer();
+        }
+        const started = await playerRef.current.start(event.musicMood);
+        setInternalMusicPlaying(started);
+        if (!started) {
+          setMusicStatusHint("Tap for sound");
+        }
       }
     }
     onOpen?.();
@@ -538,27 +556,21 @@ export default function DesignerInvitationCard({
           : "0 24px 60px rgba(15,23,42,0.22), inset 0 0 48px rgba(58,43,38,0.07)",
       }}
     >
-      {/* Diagonal Preview Watermark & Print Lock */}
+      {/* Subtle Editorial Proof Mark & Print Lock */}
       {isWatermarked && (
         <>
           <div
             aria-hidden="true"
-            className="absolute inset-0 z-30 pointer-events-none overflow-hidden flex flex-col justify-around items-center opacity-25 print:hidden"
+            className="absolute bottom-2.5 inset-x-0 z-30 pointer-events-none flex items-center justify-center print:hidden"
           >
-            {[-2, -1, 0, 1, 2].map((row) => (
-              <div
-                key={row}
-                className="-rotate-24 whitespace-nowrap text-[11px] sm:text-xs font-extrabold tracking-[0.26em] uppercase py-3"
-                style={{
-                  color: theme.isDark ? "#ffffff" : "#1e1b4b",
-                  textShadow: theme.isDark
-                    ? "0 1px 2px rgba(0,0,0,0.6)"
-                    : "0 1px 2px rgba(255,255,255,0.8)",
-                }}
-              >
-                EVENTFLOW PREVIEW • UNLOCK TO PRINT &amp; SHARE • EVENTFLOW PREVIEW • UNLOCK TO PRINT &amp; SHARE
-              </div>
-            ))}
+            <span
+              className="font-[family-name:var(--font-serif-editorial)] text-[9px] font-semibold tracking-[0.26em] uppercase opacity-45"
+              style={{
+                color: theme.isDark ? "#f8fafc" : "#334155",
+              }}
+            >
+              Proof • EventFlow Studio
+            </span>
           </div>
           <div className="hidden print:flex flex-col items-center justify-center p-12 text-center bg-white text-slate-900">
             <p className="text-base font-bold uppercase tracking-wider">
@@ -690,7 +702,7 @@ export default function DesignerInvitationCard({
         )}
 
         {/* Honest Ambient Sound Toggle */}
-        {!printMode && event.musicMood && event.musicMood !== "NONE" && (
+        {!printMode && !hideMusicToggle && event.musicMood && event.musicMood !== "NONE" && (
           <div className="absolute top-3.5 right-3.5 z-20 flex items-center gap-1.5 print:hidden">
             {musicStatusHint && (
               <span
@@ -835,7 +847,7 @@ export default function DesignerInvitationCard({
           </div>
         ) : (
           /* ─── OPENED LUXURY CARD ─── */
-          <div className="relative z-10 py-3 sm:py-4 text-center space-y-5">
+          <div className="relative z-10 pt-4 pb-6 sm:pt-5 sm:pb-7 text-center space-y-6">
             <div className="flex items-center justify-center gap-2.5">
               <span
                 className="h-px w-8"
