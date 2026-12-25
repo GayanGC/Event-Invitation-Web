@@ -109,11 +109,17 @@ function resolveIllustration(
   eventType: EventCategory,
   illustrationType?: IllustrationType
 ): Exclude<IllustrationType, "AUTO"> {
-  if (illustrationType && illustrationType !== "AUTO") {
-    return illustrationType;
+  if (illustrationType === "NONE") {
+    return "NONE";
   }
   if (eventType === "PARTY") return "CHAMPAGNE_TOAST";
   if (eventType === "GET_TOGETHER") return "REUNION_CREST";
+  if (illustrationType && illustrationType !== "AUTO") {
+    return illustrationType === "KANDYAN_COUPLE" ||
+      illustrationType === "FLORAL_RINGS"
+      ? illustrationType
+      : "FLORAL_RINGS";
+  }
   return "FLORAL_RINGS";
 }
 
@@ -367,6 +373,7 @@ function LuxuryVectorIllustration({
     );
   }
   if (type === "REUNION_CREST") {
+    const monogram = (initials || "RE").slice(0, 5);
     return (
       <svg
         viewBox="0 0 180 180"
@@ -374,37 +381,98 @@ function LuxuryVectorIllustration({
         fill="none"
         aria-hidden="true"
       >
-        <circle cx="90" cy="90" r="72" stroke={`${accentColor}55`} strokeWidth="1.2" />
-        <path
-          d="M48 48 H132 V100 C132 128 90 146 90 146 C90 146 48 128 48 100 Z"
+        {/* Archival Double-Hairline Matting */}
+        <circle cx="90" cy="90" r="76" stroke={`${accentColor}44`} strokeWidth="0.9" />
+        <circle
+          cx="90"
+          cy="90"
+          r="70"
           stroke={accentColor}
-          strokeWidth="2.2"
-          fill={`${accentColor}1a`}
+          strokeWidth="1"
+          strokeDasharray="2 4"
+          strokeOpacity="0.65"
         />
-        <circle cx="90" cy="88" r="24" stroke={accentColor} strokeWidth="1.6" />
+        {/* Botanical Laurel Wreath (Left & Right) */}
         <path
-          d="M90 70 L95 82 H108 L98 90 L102 102 L90 94 L78 102 L82 90 L72 82 H85 Z"
+          d="M52 132 C34 110, 34 70, 56 46"
+          stroke={accentColor}
+          strokeWidth="1.3"
+          strokeLinecap="round"
+        />
+        <path
+          d="M128 132 C146 110, 146 70, 124 46"
+          stroke={accentColor}
+          strokeWidth="1.3"
+          strokeLinecap="round"
+        />
+        {/* Laurel Leaves Left */}
+        <path d="M44 112 C35 108, 35 100, 44 98 C47 104, 47 108, 44 112 Z" fill={`${accentColor}33`} stroke={accentColor} strokeWidth="1" />
+        <path d="M40 90 C31 85, 32 76, 41 75 C44 81, 44 86, 40 90 Z" fill={`${accentColor}33`} stroke={accentColor} strokeWidth="1" />
+        <path d="M46 68 C39 62, 42 54, 50 54 C52 60, 50 65, 46 68 Z" fill={`${accentColor}33`} stroke={accentColor} strokeWidth="1" />
+        {/* Laurel Leaves Right */}
+        <path d="M136 112 C145 108, 145 100, 136 98 C133 104, 133 108, 136 112 Z" fill={`${accentColor}33`} stroke={accentColor} strokeWidth="1" />
+        <path d="M140 90 C149 85, 148 76, 139 75 C136 81, 136 86, 140 90 Z" fill={`${accentColor}33`} stroke={accentColor} strokeWidth="1" />
+        <path d="M134 68 C141 62, 138 54, 130 54 C128 60, 130 65, 134 68 Z" fill={`${accentColor}33`} stroke={accentColor} strokeWidth="1" />
+        {/* Heritage Shield Crest */}
+        <path
+          d="M58 54 H122 V96 C122 122 90 138 90 138 C90 138 58 122 58 96 Z"
+          stroke={accentColor}
+          strokeWidth="1.6"
+          fill={`${accentColor}12`}
+        />
+        <path
+          d="M64 60 H116 V94 C116 116 90 130 90 130 C90 130 64 116 64 94 Z"
+          stroke={`${accentColor}66`}
+          strokeWidth="0.9"
+        />
+        {/* Fleuron Crown Accent */}
+        <path
+          d="M90 36 L92 42 L98 44 L92 46 L90 52 L88 46 L82 44 L88 42 Z"
           fill={accentColor}
         />
+        <line x1="74" y1="74" x2="106" y2="74" stroke={`${accentColor}77`} strokeWidth="0.9" />
+        {/* Heritage Monogram */}
+        <text
+          x="90"
+          y="99"
+          textAnchor="middle"
+          fill={accentColor}
+          fontSize={monogram.length > 3 ? "17" : "21"}
+          fontWeight="600"
+          letterSpacing="2.5"
+          fontFamily="Georgia, serif"
+        >
+          {monogram}
+        </text>
+        <line x1="78" y1="109" x2="102" y2="109" stroke={`${accentColor}77`} strokeWidth="0.9" />
       </svg>
     );
   }
-  // Default: FLORAL_RINGS
+  // Default: FLORAL_RINGS (Wedding)
   return (
     <svg
       viewBox="0 0 180 180"
-      className="w-36 h-36 mx-auto"
+      className="w-28 sm:w-36 h-auto max-w-full mx-auto"
       fill="none"
       aria-hidden="true"
     >
-      <circle cx="90" cy="90" r="74" stroke={`${accentColor}44`} strokeWidth="1.2" strokeDasharray="4 4" />
-      <circle cx="72" cy="96" r="28" stroke={accentColor} strokeWidth="2.8" />
-      <circle cx="108" cy="96" r="28" stroke={accentColor} strokeWidth="2.8" />
-      {/* Floral Wreath */}
-      <circle cx="90" cy="46" r="10" fill={`${secondaryColor}44`} stroke={accentColor} strokeWidth="1.5" />
-      <circle cx="72" cy="54" r="7" fill={`${accentColor}33`} stroke={accentColor} strokeWidth="1.2" />
-      <circle cx="108" cy="54" r="7" fill={`${accentColor}33`} stroke={accentColor} strokeWidth="1.2" />
-      <path d="M58 64 C66 56, 76 56, 82 62 M122 64 C114 56, 104 56, 98 62" stroke={accentColor} strokeWidth="1.5" strokeLinecap="round" />
+      <circle cx="90" cy="90" r="76" stroke={`${accentColor}44`} strokeWidth="0.9" />
+      <circle cx="90" cy="90" r="70" stroke={accentColor} strokeWidth="1" strokeDasharray="3 4" strokeOpacity="0.65" />
+      {/* Interlocking Wedding Bands */}
+      <circle cx="74" cy="98" r="25" stroke={accentColor} strokeWidth="2.2" />
+      <circle cx="74" cy="98" r="21" stroke={`${accentColor}55`} strokeWidth="0.8" />
+      <circle cx="106" cy="98" r="25" stroke={accentColor} strokeWidth="2.2" />
+      <circle cx="106" cy="98" r="21" stroke={`${accentColor}55`} strokeWidth="0.8" />
+      {/* Botanical Wreath & Diamond Accent */}
+      <path d="M90 36 L93 43 L100 45 L93 47 L90 54 L87 47 L80 45 L87 43 Z" fill={accentColor} />
+      <path
+        d="M52 66 C64 52, 76 50, 84 58 M128 66 C116 52, 104 50, 96 58"
+        stroke={accentColor}
+        strokeWidth="1.3"
+        strokeLinecap="round"
+      />
+      <path d="M62 56 C58 48, 66 44, 72 52 C68 56, 65 57, 62 56 Z" fill={`${secondaryColor}28`} stroke={accentColor} strokeWidth="1" />
+      <path d="M118 56 C122 48, 114 44, 108 52 C112 56, 115 57, 118 56 Z" fill={`${secondaryColor}28`} stroke={accentColor} strokeWidth="1" />
     </svg>
   );
 }
@@ -964,13 +1032,34 @@ export default function DesignerInvitationCard({
                 </div>
               </div>
             ) : templateAssets?.centerpiece ? (
-              <div className="my-2 flex items-center justify-center">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src={templateAssets.centerpiece}
-                  alt={event.title || "Event centerpiece"}
-                  className="w-44 sm:w-52 h-52 mx-auto object-contain drop-shadow-md"
-                />
+              <div
+                className="w-44 h-52 sm:w-48 sm:h-56 mx-auto rounded-t-full rounded-b-lg p-2 sm:p-2.5"
+                style={{
+                  border: `1px solid ${theme.innerBorder}aa`,
+                  backgroundColor: theme.isDark
+                    ? "rgba(255, 250, 240, 0.06)"
+                    : "#FAF5EB",
+                  boxShadow: theme.isDark
+                    ? "0 14px 32px rgba(0,0,0,0.48), inset 0 1px 4px rgba(0,0,0,0.35), inset 0 0 0 1px rgba(255,255,255,0.06)"
+                    : "0 10px 24px rgba(0,0,0,0.11), inset 0 1px 4px rgba(0,0,0,0.08), inset 0 0 0 1px rgba(255,255,255,0.8)",
+                }}
+              >
+                <div
+                  className="w-full h-full rounded-t-full rounded-b-[4px] overflow-hidden flex items-center justify-center relative"
+                  style={{
+                    border: `1px solid ${theme.innerBorder}77`,
+                    boxShadow: "inset 0 2px 6px rgba(0,0,0,0.12)",
+                  }}
+                >
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={templateAssets.centerpiece}
+                    alt={event.title || "Event centerpiece"}
+                    className={`w-full h-full object-contain p-3 ${
+                      theme.isDark ? "" : "mix-blend-multiply"
+                    }`}
+                  />
+                </div>
               </div>
             ) : illustration !== "NONE" ? (
               <div
